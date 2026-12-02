@@ -1,7 +1,9 @@
 # Ayn ع: learn Arabic you can understand, remember and use
 
 An interactive Arabic-learning platform for adults, from first words to intermediate conversation.
-Modern Editorial Arabic identity, an action-oriented lesson design, and spaced retrieval.
+Arabic-first and right-to-left: every label is Arabic with a short English line for beginners
+(`src/lib/uiText.ts`, `<Bi>`). Controls are browser-native (`<button>`, `<select>`, radio, checkbox,
+`<progress>`, `<details>`), styled only by brand colour (`accent-color`) and fonts.
 
 - **Brand and identity:** [`docs/brand/visual-identity.md`](docs/brand/visual-identity.md)
 - **Teaching rules:** [`docs/agent.md`](docs/agent.md) (also the future AI tutor's system prompt)
@@ -45,7 +47,7 @@ Every exercise uses a **support ladder**: a miss unlocks a hint, then narrower c
 
 ## Before public launch
 
-- [ ] **All Arabic content is flagged `needs-native-review`.** Have a qualified Arabic reader check `src/content/**` and `src/components/home/Varieties.tsx` (dialect forms in particular).
+- [ ] **All Arabic content is flagged `needs-native-review`.** Have a qualified Arabic reader check `src/content/**`, the interface labels in `src/lib/uiText.ts` and `src/components/learn/questions.ts`, and `src/components/home/Varieties.tsx` (dialect forms in particular).
 - [ ] Replace browser text-to-speech with recorded native-speaker audio: implement `AudioSource` (`src/lib/audio/types.ts`).
 - [ ] Replace the working name "Ayn ع" and set `metadataBase` in `src/app/layout.tsx`.
 - [ ] Real learner stories for the homepage (none are fabricated).

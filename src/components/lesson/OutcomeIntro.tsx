@@ -1,30 +1,21 @@
 import type { Lesson } from "@/content/schema";
-import { Icon } from "@/components/ui/Icon";
+import { VARIETY_LABEL } from "@/content/schema";
+import { Bi } from "@/components/ui/Bi";
 import styles from "./lesson.module.css";
 
-/** Stage A: one observable goal and why it is useful, before anything else. */
+/** Stage A: one observable goal. */
 export function OutcomeIntro({ lesson }: { lesson: Lesson }) {
   return (
-    <section className={`${styles.panel} ${styles.intro}`} aria-labelledby="lesson-outcome">
-      <p className={styles.eyebrow}>By the end of this lesson</p>
-      <h1 id="lesson-outcome" className={styles.outcome}>
-        You can {lesson.outcome.charAt(0).toLowerCase() + lesson.outcome.slice(1)}
+    <section className={styles.section}>
+      <h1 className={styles.title}>
+        <Bi t={{ ar: lesson.titleAr, en: lesson.title }} />
       </h1>
-      <p className={styles.lead}>{lesson.why}</p>
-      <ul className={styles.introList} role="list">
-        <li>
-          <Icon name="ear" size={20} /> Listen and notice
-        </li>
-        <li>
-          <Icon name="eye" size={20} /> Understand one pattern
-        </li>
-        <li>
-          <Icon name="speech" size={20} /> Try it, then recall it
-        </li>
-        <li>
-          <Icon name="check" size={20} /> Use it in a real situation
-        </li>
-      </ul>
+      <p lang="en" className={styles.lead}>
+        Goal: {lesson.outcome}
+      </p>
+      <p lang="en" className="muted">
+        {VARIETY_LABEL[lesson.variety]} · ~{lesson.minutes} min
+      </p>
     </section>
   );
 }

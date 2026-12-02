@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import type { Roleplay } from "@/content/schema";
+import { UI } from "@/lib/uiText";
 import { ArabicText } from "@/components/arabic/ArabicText";
 import { RichText } from "@/components/arabic/RichText";
-import { Icon } from "@/components/ui/Icon";
+import { Bi } from "@/components/ui/Bi";
 import { Feedback, LiveRegion } from "./Feedback";
+import { OptionList } from "./OptionList";
 import type { ExerciseResult } from "./types";
 import styles from "./exercises.module.css";
 
@@ -14,15 +16,10 @@ interface RolePlayProps {
   onComplete: (result: ExerciseResult) => void;
 }
 
-interface TurnLog {
-  readonly turn: number;
-  readonly choice: number;
-}
-
-/** A short, realistic scene. The learner acts; feedback keeps meaning first. */
+/** A short real scene. The learner picks each reply; feedback keeps meaning first. */
 export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
   const [turn, setTurn] = useState(0);
-  const [log, setLog] = useState<readonly TurnLog[]>([]);
+  const [log, setLog] = useState<readonly number[]>([]);
   const [ruledOut, setRuledOut] = useState<ReadonlySet<number>>(new Set());
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [showMeanings, setShowMeanings] = useState(false);
@@ -32,7 +29,6 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
   const current = roleplay.turns[Math.min(turn, roleplay.turns.length - 1)];
 
   const choose = (index: number) => {
-    if (finished || ruledOut.has(index)) return;
     const choice = current.choices[index];
     setFeedback({ ok: choice.ok, text: choice.feedback });
     if (!choice.ok) {
@@ -40,95 +36,70 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
       setRuledOut((prev) => new Set([...prev, index]));
       return;
     }
-    const nextLog = [...log, { turn, choice: index }];
-    setLog(nextLog);
+    setLog((prev) => [...prev, index]);
     setRuledOut(new Set());
-    const nextTurn = turn + 1;
-    setTurn(nextTurn);
-    if (nextTurn >= roleplay.turns.length) {
+    setTurn(turn + 1);
+    if (turn + 1 >= roleplay.turns.length) {
       onComplete({ outcome: misses === 0 && !showMeanings ? "first-try" : "with-support", itemIds: roleplay.itemIds });
     }
   };
 
   return (
     <section className={styles.shell}>
-      <p className={styles.eyebrow}>Real-world task</p>
-      <h2 className={styles.prompt}>{roleplay.scene}</h2>
-      <p className={styles.instruction}>{roleplay.role} Choose what you would say.</p>
-
-      <ol className={styles.scene} aria-label="Conversation so far">
-        {log.map(({ turn: t, choice }) => {
-          const past = roleplay.turns[t];
-          const line = past.choices[choice].line;
-          return (
-            <li key={t} className={styles.sceneTurn}>
-              <div className={styles.bubblePartner}>
-                <ArabicText label={past.speaker} ar={past.partner.ar} meaning={past.partner.meaning} audio={false} translitMode="hide" />
-              </div>
-              <div className={styles.bubbleYou}>
-                <ArabicText label="You" ar={line.ar} audio={false} translitMode="hide" />
-              </div>
-            </li>
-          );
-        })}
+      <h2 className={styles.prompt}>
+        <RichText text={roleplay.scene} />
+      </h2>
+      <ol className={styles.scene}>
+        {log.map((choice, t) => (
+          <li key={t}>
+            <ArabicText label={roleplay.turns[t].speaker} ar={roleplay.turns[t].partner.ar} audio={false} translitMode="hide" />
+            <ArabicText label={`${UI.you.ar} · ${UI.you.en}`} ar={roleplay.turns[t].choices[choice].line.ar} audio={false} translitMode="hide" />
+          </li>
+        ))}
         {!finished ? (
-          <li className={styles.sceneTurn}>
-            <div className={styles.bubblePartner}>
-              <ArabicText
-                label={current.speaker}
-                ar={current.partner.ar}
-                translit={current.partner.translit}
-                meaning={showMeanings ? current.partner.meaning : undefined}
-              />
-            </div>
+          <li>
+            <ArabicText
+              label={current.speaker}
+              ar={current.partner.ar}
+              translit={current.partner.translit}
+              meaning={showMeanings ? current.partner.meaning : undefined}
+            />
           </li>
         ) : null}
       </ol>
-
       {!finished ? (
         <>
-          <ul className={styles.options} role="list" aria-label="Your reply">
-            {current.choices.map((choice, index) => (
-              <li key={choice.line.ar}>
-                <button
-                  type="button"
-                  className={[styles.option, ruledOut.has(index) && styles.optionOut].filter(Boolean).join(" ")}
-                  onClick={() => choose(index)}
-                  aria-disabled={ruledOut.has(index)}
-                >
-                  <span className={styles.optionContent}>
-                    <span lang="ar" dir="rtl" className={styles.optionArabic}>
-                      {choice.line.ar}
-                    </span>
-                    <span className={styles.optionTranslit}>{choice.line.translit}</span>
-                    {showMeanings ? <span className={styles.optionMeaning}>{choice.line.meaning}</span> : null}
-                  </span>
-                  {ruledOut.has(index) ? <Icon name="close" size={18} title="Try another reply" /> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <OptionList
+            label="Your reply"
+            options={current.choices.map((c) => ({
+              key: c.line.ar,
+              label: c.line.ar,
+              arabic: true,
+              sub: showMeanings ? `${c.line.translit} · ${c.line.meaning}` : c.line.translit,
+            }))}
+            correctIndex={null}
+            ruledOut={ruledOut}
+            locked={false}
+            onPick={choose}
+          />
           {!showMeanings ? (
-            <button type="button" className={styles.textButton} onClick={() => setShowMeanings(true)}>
-              I&rsquo;m stuck. Show the meanings
-            </button>
+            <p>
+              <button type="button" onClick={() => setShowMeanings(true)}>
+                <Bi t={UI.stuck} layout="inline" />
+              </button>
+            </p>
           ) : null}
         </>
       ) : null}
-
       <LiveRegion>
-        {feedback ? (
-          <Feedback tone={feedback.ok ? "success" : "retry"} title={feedback.ok ? "Natural" : "Understandable. Try a better fit"}>
+        {feedback && !finished ? (
+          <Feedback tone={feedback.ok ? "success" : "retry"}>
             <p>
               <RichText text={feedback.text} />
             </p>
           </Feedback>
         ) : null}
-        {finished ? (
-          <Feedback tone="success" title="Scene complete">
-            <p>You handled the whole exchange in Arabic.</p>
-          </Feedback>
-        ) : null}
+        {finished ? <Feedback tone="success" title={UI.gotIt} /> : null}
       </LiveRegion>
     </section>
   );

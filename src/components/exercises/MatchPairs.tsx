@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { Exercise } from "@/content/schema";
 import { getItem } from "@/content/items";
 import { stableShuffle } from "@/lib/review";
 import type { Outcome } from "@/lib/srs";
-import { Icon } from "@/components/ui/Icon";
+import { UI } from "@/lib/uiText";
+import { RichText } from "@/components/arabic/RichText";
+import { Bi } from "@/components/ui/Bi";
 import { ExerciseShell } from "./ExerciseShell";
 import { Feedback, LiveRegion } from "./Feedback";
 import type { ExerciseProps } from "./types";
@@ -13,94 +15,91 @@ import styles from "./exercises.module.css";
 
 type Match = Extract<Exercise, { type: "match" }>;
 
+/** Matching with native selects: pick the meaning for each Arabic phrase, then check. */
 export function MatchPairs({ exercise, onComplete }: ExerciseProps<Match>) {
+  const baseId = useId();
   const items = useMemo(() => exercise.itemIds.map(getItem), [exercise.itemIds]);
-  const meanings = useMemo(
-    () => stableShuffle(items, exercise.itemIds.join("|"), (item) => item.id),
-    [items, exercise.itemIds],
-  );
-  const [selected, setSelected] = useState<string | null>(null);
-  const [matched, setMatched] = useState<ReadonlySet<string>>(new Set());
+  const meanings = useMemo(() => stableShuffle(items, exercise.itemIds.join("|"), (i) => i.id), [items, exercise.itemIds]);
+  const [choices, setChoices] = useState<Readonly<Record<string, string>>>({});
+  const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
   const [missed, setMissed] = useState<ReadonlySet<string>>(new Set());
-  const [message, setMessage] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
+  const complete = locked.size === items.length;
 
-  const complete = matched.size === items.length;
+  const finish = (nextMissed: ReadonlySet<string>, shown: boolean) => {
+    const perItem: Record<string, Outcome> = Object.fromEntries(
+      items.map((i) => [i.id, shown && !locked.has(i.id) ? "shown" : nextMissed.has(i.id) ? "with-support" : "first-try"]),
+    );
+    onComplete({ outcome: shown ? "shown" : nextMissed.size ? "with-support" : "first-try", itemIds: exercise.itemIds, perItem });
+  };
 
-  const chooseMeaning = (id: string) => {
-    if (!selected || complete || matched.has(id)) return;
-    if (id === selected) {
-      const nextMatched = new Set([...matched, id]);
-      setMatched(nextMatched);
-      setSelected(null);
-      setMessage(`Matched: ${items.find((item) => item.id === id)?.meaning}.`);
-      if (nextMatched.size === items.length) {
-        const perItem: Record<string, Outcome> = Object.fromEntries(
-          items.map((item) => [item.id, missed.has(item.id) ? "with-support" : "first-try"]),
-        );
-        onComplete({ outcome: missed.size === 0 ? "first-try" : "with-support", itemIds: exercise.itemIds, perItem });
-      }
-      return;
-    }
-    setMissed((prev) => new Set([...prev, selected]));
-    setMessage("Not a pair yet. Look at the Arabic again, or try another meaning.");
+  const check = () => {
+    const right = items.filter((i) => choices[i.id] === i.id).map((i) => i.id);
+    const wrong = items.filter((i) => choices[i.id] !== i.id).map((i) => i.id);
+    const nextLocked = new Set([...locked, ...right]);
+    const nextMissed = new Set([...missed, ...wrong]);
+    setLocked(nextLocked);
+    setMissed(nextMissed);
+    setChecked(true);
+    if (nextLocked.size === items.length) finish(nextMissed, false);
+  };
+
+  const showAnswers = () => {
+    setChoices(Object.fromEntries(items.map((i) => [i.id, i.id])));
+    setLocked(new Set(items.map((i) => i.id)));
+    finish(missed, true);
   };
 
   return (
-    <ExerciseShell prompt={exercise.prompt} instruction="Select an Arabic phrase, then its meaning.">
-      <div className={styles.matchGrid}>
-        <ul className={styles.matchColumn} role="list" aria-label="Arabic">
-          {items.map((item) => {
-            const done = matched.has(item.id);
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={[styles.matchCard, selected === item.id && styles.matchSelected, done && styles.matchDone]
-                    .filter(Boolean)
-                    .join(" ")}
-                  onClick={() => !done && setSelected(item.id)}
-                  aria-disabled={done}
-                  aria-pressed={selected === item.id}
-                >
-                  <span lang="ar" dir="rtl" className={styles.matchArabic}>
-                    {item.ar}
-                  </span>
-                  {done ? <Icon name="check" size={18} title="Matched" /> : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <ul className={styles.matchColumn} role="list" aria-label="Meanings">
-          {meanings.map((item) => {
-            const done = matched.has(item.id);
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={[styles.matchCard, done && styles.matchDone].filter(Boolean).join(" ")}
-                  onClick={() => chooseMeaning(item.id)}
-                  aria-disabled={done || !selected}
-                >
-                  <span>{item.meaning}</span>
-                  {done ? <Icon name="check" size={18} title="Matched" /> : null}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+    <ExerciseShell prompt={<RichText text={exercise.prompt} />}>
+      <ul className={styles.matchList}>
+        {items.map((item) => {
+          const id = `${baseId}-${item.id}`;
+          const done = locked.has(item.id);
+          return (
+            <li key={item.id}>
+              <label htmlFor={id} lang="ar" className={styles.matchArabic}>
+                {item.ar}
+              </label>
+              <select
+                id={id}
+                value={choices[item.id] ?? ""}
+                disabled={done}
+                onChange={(e) => setChoices((prev) => ({ ...prev, [item.id]: e.target.value }))}
+              >
+                <option value="">— {UI.meaning.ar} · {UI.meaning.en} —</option>
+                {meanings.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.meaning}
+                  </option>
+                ))}
+              </select>
+              {done ? <span aria-label="correct"> ✓</span> : checked && missed.has(item.id) ? <span aria-label="try again"> ✗</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+      {!complete ? (
+        <p className={styles.actions}>
+          <button type="button" onClick={check} disabled={items.some((i) => !locked.has(i.id) && !choices[i.id])}>
+            <Bi t={UI.check} layout="inline" />
+          </button>
+          {missed.size > 0 ? (
+            <button type="button" onClick={showAnswers}>
+              <Bi t={UI.showAnswer} layout="inline" />
+            </button>
+          ) : null}
+        </p>
+      ) : null}
       <LiveRegion>
-        {message && !complete ? (
-          <Feedback tone={message.startsWith("Matched") ? "success" : "retry"} title={message.startsWith("Matched") ? "A pair" : undefined}>
-            {message}
+        {checked && !complete ? (
+          <Feedback tone="retry">
+            <p lang="en">
+              {locked.size} of {items.length} right. Fix the ones marked ✗.
+            </p>
           </Feedback>
         ) : null}
-        {complete ? (
-          <Feedback tone="success" title="All matched">
-            {missed.size > 0 ? <p>The ones that took a second try will come back in your next review.</p> : null}
-          </Feedback>
-        ) : null}
+        {complete ? <Feedback tone="success" /> : null}
       </LiveRegion>
     </ExerciseShell>
   );

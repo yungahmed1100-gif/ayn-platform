@@ -9,8 +9,8 @@ import { useNow } from "@/hooks/useNow";
 import { useProgressHydrated } from "@/hooks/useProgressHydration";
 import { useProgress } from "@/stores/progress";
 import type { ItemResult } from "@/stores/progressModel";
-import { Icon } from "@/components/ui/Icon";
-import { buttonClass } from "@/components/ui/button";
+import { Bi } from "@/components/ui/Bi";
+import { UI } from "@/lib/uiText";
 import { ReviewCard } from "./ReviewCard";
 import styles from "./review.module.css";
 
@@ -79,28 +79,27 @@ export function ReviewSession() {
     setFinished(true);
   };
 
-  if (!hydrated || now === null) return <div className={styles.placeholder} aria-busy="true" aria-label="Loading review" />;
+  if (!hydrated || now === null) return <div className={styles.page} aria-busy="true" />;
 
   if (session && !finished) {
     const question = session.questions[index];
     return (
       <div className={styles.page}>
-        <div className={styles.sessionHead}>
-          <p className={styles.eyebrow}>
-            {session.counts ? "Review" : "Extra practice"} · {index + 1} of {session.questions.length}
-          </p>
-          <button type="button" className={buttonClass("quiet", { small: true })} onClick={() => setSession(null)}>
-            Stop for now
+        <p className={styles.head}>
+          <label htmlFor="review-progress" lang="en">
+            {index + 1}/{session.questions.length}
+          </label>
+          <progress id="review-progress" max={session.questions.length} value={index} />
+          <button type="button" onClick={() => setSession(null)}>
+            <Bi t={UI.stopForNow} layout="inline" />
           </button>
-        </div>
-        <div className={styles.card} key={`${question.item.id}-${index}`}>
-          <ReviewCard question={question} onDone={onDone} />
-        </div>
-        <div className={styles.footer}>
-          <button type="button" className={buttonClass(answered ? "primary" : "dark")} onClick={advance} disabled={!answered}>
-            {index < session.questions.length - 1 ? "Next" : "Finish"} <Icon name="arrow-right" size={18} />
+        </p>
+        <ReviewCard key={`${question.item.id}-${index}`} question={question} onDone={onDone} />
+        <p className={styles.footer}>
+          <button type="button" onClick={advance} disabled={!answered}>
+            <Bi t={index < session.questions.length - 1 ? UI.next : UI.finish} layout="inline" />
           </button>
-        </div>
+        </p>
       </div>
     );
   }
@@ -110,27 +109,17 @@ export function ReviewSession() {
     const upcoming = nextDueAt(useProgress.getState().items);
     return (
       <div className={styles.page}>
-        <section className={styles.summary}>
-          <p className={styles.eyebrow}>Review complete</p>
-          <h1 className={styles.title}>
-            You recalled {remembered} of {results.length} without help.
-          </h1>
-          <p className={styles.lead}>
-            {session.counts
-              ? `Phrases you remembered will come back later; the others return sooner. That's how the spacing works. Next review: ${
-                  upcoming ? describeWhen(upcoming, now) : "after your next lesson"
-                }.`
-              : "Extra practice doesn't change your review schedule. Come back when phrases are due."}
-          </p>
-          <div className={styles.actions}>
-            <Link href="/learn" className={buttonClass("primary")}>
-              Back to your path
-            </Link>
-            <Link href="/progress" className={buttonClass("ghost")}>
-              See what you can do
-            </Link>
-          </div>
-        </section>
+        <h1>
+          <Bi t={{ ar: "انتهت المراجعة", en: `${remembered}/${results.length} recalled without help` }} />
+        </h1>
+        <p lang="en" className="muted">
+          {session.counts ? `Next review: ${upcoming ? describeWhen(upcoming, now) : "after your next lesson"}.` : "Extra practice doesn't change your schedule."}
+        </p>
+        <p>
+          <Link href="/learn">
+            <Bi t={UI.yourPath} layout="inline" />
+          </Link>
+        </p>
       </div>
     );
   }
@@ -138,17 +127,17 @@ export function ReviewSession() {
   if (learned.length === 0) {
     return (
       <div className={styles.page}>
-        <section className={styles.summary}>
-          <p className={styles.eyebrow}>Review</p>
-          <h1 className={styles.title}>Nothing to review yet</h1>
-          <p className={styles.lead}>
-            After each lesson, its phrases come back here: tomorrow, then a few days later, then a week later. Each time
-            you&rsquo;ll meet them in a different form.
-          </p>
-          <Link href="/learn" className={buttonClass("primary")}>
-            Start your first lesson <Icon name="arrow-right" size={18} />
+        <h1>
+          <Bi t={{ ar: "لا شيء للمراجعة بعد", en: "Nothing to review yet" }} />
+        </h1>
+        <p lang="en" className="muted">
+          Phrases from your lessons come back here, spaced over days.
+        </p>
+        <p>
+          <Link href="/learn">
+            <Bi t={UI.startLearning} layout="inline" />
           </Link>
-        </section>
+        </p>
       </div>
     );
   }
@@ -156,39 +145,32 @@ export function ReviewSession() {
   const upcoming = nextDueAt(items);
   return (
     <div className={styles.page}>
-      <section className={styles.summary}>
-        <p className={styles.eyebrow}>Review</p>
-        {due.length > 0 ? (
-          <>
-            <h1 className={styles.title}>
-              {due.length} {due.length === 1 ? "phrase is" : "phrases are"} ready
-            </h1>
-            <p className={styles.lead}>
-              About {Math.max(2, Math.ceil(Math.min(due.length, SESSION_SIZE) / 2))} minutes. Try to recall each one before you
-              look. A little effort is what makes it stick.
-            </p>
-            <button type="button" className={buttonClass("primary")} onClick={() => start(due, true)}>
-              Start review <Icon name="arrow-right" size={18} />
+      {due.length > 0 ? (
+        <>
+          <h1>
+            <Bi t={{ ar: `${due.length} للمراجعة`, en: `${due.length} ${due.length === 1 ? "phrase is" : "phrases are"} ready` }} />
+          </h1>
+          <p>
+            <button type="button" onClick={() => start(due, true)}>
+              <Bi t={UI.start} layout="inline" />
             </button>
-          </>
-        ) : (
-          <>
-            <h1 className={styles.title}>You&rsquo;re all caught up</h1>
-            <p className={styles.lead}>
-              Next review: {upcoming ? describeWhen(upcoming, now) : "soon"}. Spacing reviews out is what moves phrases into
-              long-term memory, so waiting is part of the method.
-            </p>
-            <div className={styles.actions}>
-              <Link href="/learn" className={buttonClass("primary")}>
-                Continue your path
-              </Link>
-              <button type="button" className={buttonClass("ghost")} onClick={() => start([...learned].reverse(), false)}>
-                Practise anyway
-              </button>
-            </div>
-          </>
-        )}
-      </section>
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>
+            <Bi t={{ ar: "لا شيء مستحق الآن", en: "You're all caught up" }} />
+          </h1>
+          <p lang="en" className="muted">
+            Next review: {upcoming ? describeWhen(upcoming, now) : "soon"}.
+          </p>
+          <p>
+            <button type="button" onClick={() => start([...learned].reverse(), false)}>
+              <Bi t={UI.practiseAnyway} layout="inline" />
+            </button>
+          </p>
+        </>
+      )}
     </div>
   );
 }

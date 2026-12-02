@@ -6,15 +6,13 @@ import styles from "./SiteHeader.module.css";
 export function SiteHeader() {
   return (
     <header className={styles.header}>
-      <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label="Ayn ع, home">
-          <AynMark variant="ink" height={32} />
-          <span className={styles.wordmark} aria-hidden="true">
-            Ayn
-          </span>
-        </Link>
-        <NavLinks />
-      </div>
+      <Link href="/" className={styles.brand} aria-label="عين · Ayn, home">
+        <AynMark variant="ink" height={32} />
+        <span lang="ar" className={styles.wordmark} aria-hidden="true">
+          عين
+        </span>
+      </Link>
+      <NavLinks />
     </header>
   );
 }

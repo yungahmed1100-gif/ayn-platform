@@ -1,0 +1,61 @@
+/**
+ * Interface labels: Arabic first, English underneath for beginners.
+ * All Arabic here is flagged for native review before launch.
+ */
+export interface Label {
+  readonly ar: string;
+  readonly en: string;
+}
+
+export const UI = {
+  home: { ar: "الرئيسية", en: "Home" },
+  learn: { ar: "تعلّم", en: "Learn" },
+  review: { ar: "مراجعة", en: "Review" },
+  progress: { ar: "تقدّمي", en: "Progress" },
+  startLearning: { ar: "ابدأ التعلّم", en: "Start learning" },
+  start: { ar: "ابدأ", en: "Start" },
+  continue: { ar: "تابِع", en: "Continue" },
+  next: { ar: "التالي", en: "Next" },
+  back: { ar: "رجوع", en: "Back" },
+  finish: { ar: "إنهاء", en: "Finish" },
+  finishLesson: { ar: "أنهِ الدرس", en: "Finish lesson" },
+  check: { ar: "تحقّق", en: "Check" },
+  showAnswer: { ar: "أظهِر الإجابة", en: "Show answer" },
+  showText: { ar: "أظهِر النص", en: "Show text" },
+  showPronunciation: { ar: "النطق", en: "Pronunciation" },
+  meaning: { ar: "المعنى", en: "Meaning" },
+  meanings: { ar: "المعاني", en: "Meanings" },
+  listen: { ar: "استمع", en: "Listen" },
+  slow: { ar: "ببطء", en: "Slow" },
+  record: { ar: "سجّل", en: "Record" },
+  recordAgain: { ar: "سجّل مجددًا", en: "Record again" },
+  stop: { ar: "أوقِف", en: "Stop" },
+  clear: { ar: "امسح", en: "Clear" },
+  space: { ar: "مسافة", en: "Space" },
+  delete: { ar: "حذف", en: "Delete" },
+  yourPath: { ar: "مسارك", en: "Your path" },
+  vowelMarks: { ar: "الحركات", en: "Vowel marks" },
+  correct: { ar: "صحيح", en: "Correct" },
+  gotIt: { ar: "أحسنت", en: "Got it" },
+  hint: { ar: "تلميح", en: "Hint" },
+  answer: { ar: "الإجابة", en: "Answer" },
+  notice: { ar: "لاحِظ", en: "Notice" },
+  understand: { ar: "افهم", en: "Understand" },
+  tryIt: { ar: "جرّب", en: "Try it" },
+  recall: { ar: "تذكّر", en: "Recall" },
+  useIt: { ar: "استخدِم", en: "Use it" },
+  done: { ar: "تمّ", en: "Done" },
+  close: { ar: "قريب من النموذج", en: "Close to the model" },
+  practiseMore: { ar: "أحتاج تدريبًا أكثر", en: "Need more practice" },
+  saidIt: { ar: "قلتُها بصوت عالٍ", en: "I said it aloud" },
+  paper: { ar: "سأتدرّب على الورق", en: "I'll practise on paper" },
+  stuck: { ar: "أظهِر المعاني", en: "Show meanings" },
+  practiseAgain: { ar: "أعِد الدرس", en: "Practise again" },
+  stopForNow: { ar: "توقّف الآن", en: "Stop for now" },
+  practiseAnyway: { ar: "تدرّب على أي حال", en: "Practise anyway" },
+  editAnswers: { ar: "غيّر إجاباتي", en: "Change answers" },
+  clearProgress: { ar: "امسح تقدّمي", en: "Clear progress" },
+  confirmClear: { ar: "نعم، امسح", en: "Yes, clear" },
+  keep: { ar: "لا، احتفظ به", en: "No, keep it" },
+  you: { ar: "أنت", en: "You" },
+} as const satisfies Record<string, Label>;

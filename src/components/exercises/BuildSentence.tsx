@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import type { Exercise } from "@/content/schema";
 import { stableShuffle } from "@/lib/review";
-import { RichText } from "@/components/arabic/RichText";
+import { UI } from "@/lib/uiText";
 import { ArabicText } from "@/components/arabic/ArabicText";
-import { buttonClass } from "@/components/ui/button";
+import { RichText } from "@/components/arabic/RichText";
+import { Bi } from "@/components/ui/Bi";
 import { ExerciseShell } from "./ExerciseShell";
 import { Feedback, LiveRegion } from "./Feedback";
 import { useAttempts } from "./useAttempts";
@@ -25,39 +26,34 @@ export function BuildSentence({ exercise, onComplete }: ExerciseProps<Build>) {
       stableShuffle(
         [...exercise.answer, ...exercise.distractors].map((text, i) => ({ key: `${i}-${text}`, text })),
         exercise.prompt,
-        (tile) => tile.key,
+        (t) => t.key,
       ),
     [exercise],
   );
   const attempts = useAttempts();
   const [placed, setPlaced] = useState<readonly Tile[]>([]);
+  const placedKeys = new Set(placed.map((t) => t.key));
 
   const place = (tile: Tile) => {
-    if (attempts.done || placed.some((t) => t.key === tile.key)) return;
+    if (attempts.done || placedKeys.has(tile.key)) return;
     setPlaced((prev) => [...prev, tile]);
   };
   const remove = (key: string) => {
-    if (attempts.done) return;
-    setPlaced((prev) => prev.filter((t) => t.key !== key));
+    if (!attempts.done) setPlaced((prev) => prev.filter((t) => t.key !== key));
   };
 
   const check = () => {
-    const correct =
-      placed.length === exercise.answer.length && placed.every((tile, i) => tile.text === exercise.answer[i]);
-    if (correct) {
+    const ok = placed.length === exercise.answer.length && placed.every((t, i) => t.text === exercise.answer[i]);
+    if (ok) {
       attempts.solve();
       onComplete({ outcome: attempts.misses === 0 ? "first-try" : "with-support", itemIds: exercise.itemIds });
       return;
     }
     attempts.miss();
-    // Support ladder: from the second miss, keep the correct opening words in place.
     if (attempts.misses >= 1) {
+      // Second miss onwards: keep the correct opening words.
       const keep: Tile[] = [];
-      for (let i = 0; i < exercise.answer.length; i += 1) {
-        const tile = placed[i];
-        if (!tile || tile.text !== exercise.answer[i]) break;
-        keep.push(tile);
-      }
+      for (let i = 0; i < exercise.answer.length && placed[i]?.text === exercise.answer[i]; i += 1) keep.push(placed[i]);
       setPlaced(keep);
     }
   };
@@ -67,74 +63,46 @@ export function BuildSentence({ exercise, onComplete }: ExerciseProps<Build>) {
     onComplete({ outcome: "shown", itemIds: exercise.itemIds });
   };
 
-  const sentence = exercise.answer.join(" ");
-  const placedKeys = new Set(placed.map((t) => t.key));
-
   return (
-    <ExerciseShell
-      prompt={<RichText text={exercise.prompt} />}
-      instruction="Tap the words in order. Arabic reads from right to left, so your sentence grows leftwards."
-    >
-      <div className={styles.buildAnswer} lang="ar" dir="rtl" aria-label="Your sentence">
-        {placed.length === 0 ? (
-          <span className={styles.buildPlaceholder} dir="ltr" lang="en">
-            Your sentence appears here
-          </span>
-        ) : (
-          placed.map((tile) => (
-            <button
-              key={tile.key}
-              type="button"
-              className={`${styles.tile} ${styles.tilePlaced}`}
-              onClick={() => remove(tile.key)}
-              aria-disabled={attempts.done}
-              aria-label={`${tile.text}: remove`}
-            >
-              {tile.text}
-            </button>
-          ))
-        )}
-      </div>
-
-      <div className={styles.tileBank} lang="ar" dir="rtl" aria-label="Words to use">
-        {tiles.map((tile) => (
-          <button
-            key={tile.key}
-            type="button"
-            className={styles.tile}
-            onClick={() => place(tile)}
-            aria-disabled={attempts.done || placedKeys.has(tile.key)}
-          >
+    <ExerciseShell prompt={<RichText text={exercise.prompt} />}>
+      <p lang="ar" className={styles.sentence} aria-label="Your sentence">
+        {placed.length === 0 ? <span className="muted">…</span> : null}
+        {placed.map((tile) => (
+          <button key={tile.key} type="button" onClick={() => remove(tile.key)} aria-disabled={attempts.done} aria-label={`${tile.text}: remove`}>
             {tile.text}
           </button>
         ))}
-      </div>
-
+      </p>
+      <p lang="ar" className={styles.bank} aria-label="Words">
+        {tiles.map((tile) => (
+          <button key={tile.key} type="button" onClick={() => place(tile)} aria-disabled={attempts.done || placedKeys.has(tile.key)}>
+            {tile.text}
+          </button>
+        ))}
+      </p>
       {!attempts.done ? (
-        <div className={styles.actions}>
-          <button type="button" className={buttonClass("dark", { small: true })} onClick={check} disabled={placed.length === 0}>
-            Check
+        <p className={styles.actions}>
+          <button type="button" onClick={check} disabled={placed.length === 0}>
+            <Bi t={UI.check} layout="inline" />
           </button>
           {attempts.state === "retry" ? (
-            <button type="button" className={styles.textButton} onClick={showAnswer}>
-              Show me the answer
+            <button type="button" onClick={showAnswer}>
+              <Bi t={UI.showAnswer} layout="inline" />
             </button>
           ) : null}
-        </div>
+        </p>
       ) : null}
-
       <LiveRegion>
         {attempts.state === "retry" ? (
           <Feedback tone="retry">
             <p>
               <RichText text={exercise.hint} />
             </p>
-            {attempts.misses >= 2 ? <p>The words that were already right are kept in place.</p> : null}
           </Feedback>
         ) : null}
         {attempts.done ? (
-          <Feedback tone={attempts.state === "shown" ? "shown" : "success"} title={attempts.state === "shown" ? undefined : "That's it"}>
-            <ArabicText ar={sentence} />
+          <Feedback tone={attempts.state === "shown" ? "shown" : "success"}>
+            <ArabicText ar={exercise.answer.join(" ")} />
           </Feedback>
         ) : null}
       </LiveRegion>

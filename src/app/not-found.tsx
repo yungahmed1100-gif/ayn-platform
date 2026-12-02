@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { AynMark } from "@/components/brand/AynMark";
-import { buttonClass } from "@/components/ui/button";
+import { UI } from "@/lib/uiText";
+import { Bi } from "@/components/ui/Bi";
 import styles from "./page-shell.module.css";
 
 export default function NotFound() {
   return (
     <section className={styles.centered}>
-      <AynMark variant="ink" height={96} />
-      <h1 className={styles.title}>This page isn&rsquo;t here</h1>
-      <p className={styles.lead}>The link may be out of date. Your progress is safe.</p>
-      <Link href="/learn" className={buttonClass("primary")}>
-        Go to your path
+      <h1>
+        <Bi t={{ ar: "الصفحة غير موجودة", en: "Page not found" }} />
+      </h1>
+      <Link href="/learn">
+        <Bi t={UI.yourPath} layout="inline" />
       </Link>
     </section>
   );

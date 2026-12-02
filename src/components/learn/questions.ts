@@ -1,69 +1,64 @@
+import type { Label } from "@/lib/uiText";
 import type { Profile } from "@/stores/progressModel";
 
 export interface Question<K extends keyof Profile = keyof Profile> {
   key: K;
-  title: string;
-  help?: string;
-  options: ReadonlyArray<{ value: Profile[K]; label: string; detail?: string; recommended?: boolean }>;
+  title: Label;
+  options: ReadonlyArray<{ value: Profile[K]; label: Label }>;
 }
 
-/** Learner diagnosis from agent.md §2: only what is needed, one question at a time. */
+/** Learner diagnosis (agent.md §2): only what's needed, one question at a time. */
 export const QUESTIONS: readonly Question[] = [
   {
     key: "goal",
-    title: "What would you most like Arabic for?",
-    help: "This shapes the examples and situations you practise with.",
+    title: { ar: "لماذا تتعلّم العربية؟", en: "Why are you learning Arabic?" },
     options: [
-      { value: "travel", label: "Travel", detail: "Getting around, ordering, small talk" },
-      { value: "conversation", label: "Talking with people", detail: "Friends, partners, neighbours, colleagues" },
-      { value: "heritage", label: "Family heritage", detail: "Reconnecting with a language in your family" },
-      { value: "culture", label: "Culture", detail: "Film, music, literature, food" },
-      { value: "reading", label: "Reading", detail: "Signs, menus, texts and eventually books" },
-      { value: "work", label: "Work or study", detail: "A professional or academic need" },
-      { value: "other", label: "Something else" },
+      { value: "travel", label: { ar: "السفر", en: "Travel" } },
+      { value: "conversation", label: { ar: "التحدّث مع الناس", en: "Talking with people" } },
+      { value: "heritage", label: { ar: "تراث العائلة", en: "Family heritage" } },
+      { value: "culture", label: { ar: "الثقافة", en: "Culture" } },
+      { value: "reading", label: { ar: "القراءة", en: "Reading" } },
+      { value: "work", label: { ar: "العمل أو الدراسة", en: "Work or study" } },
+      { value: "other", label: { ar: "سبب آخر", en: "Other" } },
     ],
   },
   {
     key: "level",
-    title: "Where are you starting from?",
-    help: "There's no wrong answer. You can change this any time.",
+    title: { ar: "ما مستواك؟", en: "Your level?" },
     options: [
-      { value: "new", label: "Complete beginner", detail: "Arabic is new to me" },
-      { value: "some-phrases", label: "I know a few phrases", detail: "Greetings, thank you, that kind of thing" },
-      { value: "can-read", label: "I can read the script", detail: "Slowly, maybe with vowel marks" },
-      { value: "conversational", label: "I can hold a simple conversation" },
-      { value: "unsure", label: "I'm not sure" },
+      { value: "new", label: { ar: "مبتدئ تمامًا", en: "Complete beginner" } },
+      { value: "some-phrases", label: { ar: "أعرف بعض العبارات", en: "A few phrases" } },
+      { value: "can-read", label: { ar: "أقرأ الحروف", en: "I can read the script" } },
+      { value: "conversational", label: { ar: "أتحدّث قليلًا", en: "Simple conversations" } },
+      { value: "unsure", label: { ar: "لست متأكدًا", en: "Not sure" } },
     ],
   },
   {
     key: "minutes",
-    title: "How long is a comfortable session for you?",
-    help: "Short, regular sessions beat long, rare ones. Pick what you can keep up.",
+    title: { ar: "كم دقيقة في الجلسة؟", en: "Minutes per session?" },
     options: [
-      { value: "5", label: "About 5 minutes", detail: "A quick review, or half a lesson" },
-      { value: "10", label: "About 10 minutes", detail: "One lesson", recommended: true },
-      { value: "20", label: "About 20 minutes", detail: "A lesson plus review" },
+      { value: "5", label: { ar: "٥ دقائق", en: "5 min" } },
+      { value: "10", label: { ar: "١٠ دقائق", en: "10 min" } },
+      { value: "20", label: { ar: "٢٠ دقيقة", en: "20 min" } },
     ],
   },
   {
     key: "variety",
-    title: "Which Arabic do you want to learn?",
-    help: "Arabic has a shared standard form and many spoken dialects. None is more “real” than another.",
+    title: { ar: "أيّ عربية؟", en: "Which Arabic?" },
     options: [
-      { value: "msa", label: "Modern Standard Arabic", detail: "For formal writing, media and education, and understood across the Arabic-speaking world" },
-      { value: "dialect", label: "A spoken dialect", detail: "For everyday conversation in a particular region or community" },
-      { value: "combined", label: "Both, step by step", detail: "A shared foundation first, then a dialect for speaking", recommended: true },
-      { value: "undecided", label: "I'm not sure yet" },
+      { value: "msa", label: { ar: "الفصحى", en: "Modern Standard (understood everywhere)" } },
+      { value: "dialect", label: { ar: "لهجة", en: "A spoken dialect" } },
+      { value: "combined", label: { ar: "الاثنتان", en: "Both, step by step" } },
+      { value: "undecided", label: { ar: "لم أقرّر", en: "Not sure yet" } },
     ],
   },
   {
     key: "script",
-    title: "How do you want to handle the Arabic script?",
-    help: "Transliteration (Arabic written in Latin letters) helps at first. It works best as a bridge, not a replacement.",
+    title: { ar: "النطق بالحروف اللاتينية؟", en: "Pronunciation in Latin letters?" },
     options: [
-      { value: "transition", label: "Ease me in", detail: "Show pronunciation at first, and fade it out as words become familiar", recommended: true },
-      { value: "with-transliteration", label: "Always show pronunciation", detail: "Keep the Latin-letter support visible" },
-      { value: "script-first", label: "Script first", detail: "Hide pronunciation unless I tap for it" },
+      { value: "transition", label: { ar: "في البداية فقط", en: "At first, then fade out" } },
+      { value: "with-transliteration", label: { ar: "دائمًا", en: "Always" } },
+      { value: "script-first", label: { ar: "عند الطلب", en: "Only when I ask" } },
     ],
   },
 ];

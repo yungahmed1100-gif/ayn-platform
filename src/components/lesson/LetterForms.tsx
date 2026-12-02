@@ -1,92 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Letter } from "@/content/schema";
 import { useSpeech } from "@/lib/audio/useSpeech";
-import { Icon } from "@/components/ui/Icon";
 import styles from "./lesson.module.css";
 
-const POSITIONS = ["isolated", "initial", "medial", "final"] as const;
-const POSITION_LABEL: Record<(typeof POSITIONS)[number], string> = {
-  isolated: "On its own",
-  initial: "Start of word",
-  medial: "Middle",
-  final: "End",
-};
+const POSITIONS = [
+  ["isolated", "وحدها", "Alone"],
+  ["initial", "أول الكلمة", "Start"],
+  ["medial", "وسط الكلمة", "Middle"],
+  ["final", "آخر الكلمة", "End"],
+] as const;
 
-interface LetterFormsProps {
-  title: string;
-  intro: string;
-  letters: readonly Letter[];
-}
-
-/** Explore each letter's four positional forms; tap to hear it. */
-export function LetterForms({ title, intro, letters }: LetterFormsProps) {
+/** Pick a letter with native radio buttons; tap a form to hear it. */
+export function LetterForms({ title, letters }: { title: string; letters: readonly Letter[] }) {
+  const name = useId();
   const [active, setActive] = useState(0);
   const { speak, status } = useSpeech();
   const letter = letters[active];
-  const canSpeak = status === "ready";
 
   return (
-    <section className={styles.panel}>
-      <h2 className={styles.stepTitle}>{title}</h2>
-      <p className={styles.lead}>{intro}</p>
-
-      <div className={styles.letterTabs} role="tablist" aria-label="Letters">
+    <section className={styles.section}>
+      <h2 lang="en">{title}</h2>
+      <fieldset className={styles.letterPicker}>
+        <legend lang="en">Letter</legend>
         {letters.map((l, i) => (
-          <button
-            key={l.char}
-            type="button"
-            role="tab"
-            id={`letter-tab-${i}`}
-            aria-selected={i === active}
-            aria-controls="letter-panel"
-            tabIndex={i === active ? 0 : -1}
-            className={styles.letterTab}
-            onClick={() => setActive(i)}
-            onKeyDown={(event) => {
-              if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-                event.preventDefault();
-                const delta = event.key === "ArrowRight" ? 1 : -1;
-                const next = (active + delta + letters.length) % letters.length;
-                setActive(next);
-                document.getElementById(`letter-tab-${next}`)?.focus();
-              }
-            }}
-          >
-            <span lang="ar">{l.char}</span>
-            <span className="visually-hidden">{l.name}</span>
-          </button>
+          <label key={l.char} lang="ar" className={styles.letterOption}>
+            <input type="radio" name={name} checked={i === active} onChange={() => setActive(i)} /> {l.char}
+            <span className="visually-hidden" lang="en">
+              {l.name}
+            </span>
+          </label>
         ))}
-      </div>
-
-      <div id="letter-panel" role="tabpanel" aria-labelledby={`letter-tab-${active}`} className={styles.letterPanel}>
-        <div className={styles.letterHead}>
-          <p className={styles.letterName}>{letter.name}</p>
-          <p className={styles.letterSound}>Sounds like {letter.sound}</p>
-          {letter.note ? <p className={styles.letterNote}>{letter.note}</p> : null}
-        </div>
-        <ul className={styles.forms} role="list" dir="rtl">
-          {POSITIONS.map((position) => (
-            <li key={position}>
-              <button
-                type="button"
-                className={styles.formCard}
-                onClick={() => canSpeak && void speak(letter.char, { rate: 0.8 })}
-                aria-label={`${POSITION_LABEL[position]}: ${letter.name}${canSpeak ? ", play sound" : ""}`}
-              >
-                <span lang="ar" className={styles.formGlyph}>
-                  {letter.forms[position]}
-                </span>
-                <span className={styles.formLabel} dir="ltr">
-                  {POSITION_LABEL[position]}
-                </span>
-                {canSpeak ? <Icon name="play" size={14} className={styles.formPlay} /> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      </fieldset>
+      <p lang="en">
+        <strong>{letter.name}</strong>: {letter.sound}
+        {letter.note ? ` · ${letter.note}` : ""}
+      </p>
+      <table className={styles.forms}>
+        <thead>
+          <tr>
+            {POSITIONS.map(([key, ar, en]) => (
+              <th key={key} scope="col">
+                <span lang="ar">{ar}</span> <span lang="en">{en}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            {POSITIONS.map(([key]) => (
+              <td key={key}>
+                <button type="button" lang="ar" onClick={() => status === "ready" && void speak(letter.char, { rate: 0.8 })}>
+                  {letter.forms[key]}
+                </button>
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
     </section>
   );
 }

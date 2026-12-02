@@ -12,7 +12,6 @@ test.describe("visual capture", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(1300);
       await page.screenshot({ path: `${OUT}/home-${width}.png`, fullPage: true });
     });
   }
@@ -38,7 +37,6 @@ test.describe("visual capture", () => {
       await page.screenshot({ path: `${OUT}/lesson-intro-${width}.png`, fullPage: true });
       await continueStep(page);
       await page.getByRole("button", { name: "Once" }).click();
-      await page.waitForTimeout(400);
       await page.screenshot({ path: `${OUT}/lesson-notice-${width}.png`, fullPage: true });
       await page.getByRole("button", { name: "Twice" }).click();
       await continueStep(page);

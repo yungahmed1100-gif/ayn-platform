@@ -3,7 +3,9 @@
 import { useId, useState } from "react";
 import type { Exercise } from "@/content/schema";
 import { AudioControls } from "@/components/arabic/AudioControls";
-import { buttonClass } from "@/components/ui/button";
+import { RichText } from "@/components/arabic/RichText";
+import { Bi } from "@/components/ui/Bi";
+import { UI } from "@/lib/uiText";
 import { ExerciseShell } from "./ExerciseShell";
 import { Feedback, LiveRegion } from "./Feedback";
 import type { ExerciseProps } from "./types";
@@ -25,12 +27,12 @@ export const COUNTRIES: ReadonlyArray<{ en: string; ar: string }> = [
   { en: "Pakistan", ar: "بَاكِسْتَان" },
   { en: "Spain", ar: "إِسْبَانِيَا" },
   { en: "Türkiye", ar: "تُرْكِيَا" },
-  { en: "the US (everyday: Amrīkā)", ar: "أَمْرِيكَا" },
+  { en: "the US", ar: "أَمْرِيكَا" },
 ];
 
 const OTHER = "other";
 
-/** A low-stakes personal response: the learner's own name and country in the target frame. */
+/** A personal response: the learner's own name and country in the target frame. */
 export function PersonalFrame({ exercise, onComplete }: ExerciseProps<Personal>) {
   const nameId = useId();
   const countryId = useId();
@@ -40,87 +42,71 @@ export function PersonalFrame({ exercise, onComplete }: ExerciseProps<Personal>)
   const [other, setOther] = useState("");
   const [done, setDone] = useState(false);
 
-  const countryAr = COUNTRIES.find((c) => c.ar === country)?.ar;
-  const place = country === OTHER ? other.trim() : countryAr;
+  const known = COUNTRIES.find((c) => c.ar === country);
+  const place = country === OTHER ? other.trim() : known?.ar;
+  const placeEn = country === OTHER ? other.trim() : known?.en;
   const withCountry = exercise.frame === "name-and-country";
   const ready = name.trim().length > 0 && (!withCountry || Boolean(place));
   const spoken = `اِسْمِي ${name.trim()}.${withCountry && place ? ` أَنَا مِنْ ${place}.` : ""}`;
 
   return (
-    <ExerciseShell prompt={exercise.prompt}>
-      <div className={styles.personalFields}>
-        <div className={styles.field}>
-          <label htmlFor={nameId} className={styles.fieldLabel}>
-            Your name (any script)
+    <ExerciseShell prompt={<RichText text={exercise.prompt} />}>
+      <p className={styles.field}>
+        <label htmlFor={nameId} lang="en">
+          Your name
+        </label>
+        <input id={nameId} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
+      </p>
+      {withCountry ? (
+        <p className={styles.field}>
+          <label htmlFor={countryId} lang="en">
+            From
           </label>
-          <input id={nameId} className={styles.textInput} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
-        </div>
-        {withCountry ? (
-          <div className={styles.field}>
-            <label htmlFor={countryId} className={styles.fieldLabel}>
-              Where you&rsquo;re from
-            </label>
-            <select id={countryId} className={styles.textInput} value={country} onChange={(e) => setCountry(e.target.value)}>
-              <option value="">Choose…</option>
-              {COUNTRIES.map((c) => (
-                <option key={c.ar} value={c.ar}>
-                  {c.en}
-                </option>
-              ))}
-              <option value={OTHER}>Somewhere else</option>
-            </select>
-          </div>
-        ) : null}
-        {country === OTHER ? (
-          <div className={styles.field}>
-            <label htmlFor={otherId} className={styles.fieldLabel}>
-              Type the place (ask an Arabic speaker how it&rsquo;s said, or use English for now)
-            </label>
-            <input id={otherId} className={styles.textInput} value={other} onChange={(e) => setOther(e.target.value)} />
-          </div>
-        ) : null}
-      </div>
-
+          <select id={countryId} value={country} onChange={(e) => setCountry(e.target.value)}>
+            <option value="">—</option>
+            {COUNTRIES.map((c) => (
+              <option key={c.ar} value={c.ar}>
+                {c.en}
+              </option>
+            ))}
+            <option value={OTHER}>Other</option>
+          </select>
+        </p>
+      ) : null}
+      {country === OTHER ? (
+        <p className={styles.field}>
+          <label htmlFor={otherId} lang="en">
+            Place
+          </label>
+          <input id={otherId} value={other} onChange={(e) => setOther(e.target.value)} />
+        </p>
+      ) : null}
       {ready ? (
-        <div className={styles.personalCard}>
-          <p lang="ar" dir="rtl" className={styles.personalArabic}>
-            اِسْمِي <bdi>{name.trim()}</bdi>.
-            {withCountry && place ? (
-              <>
-                {" "}
-                أَنَا مِنْ <bdi>{place}</bdi>.
-              </>
-            ) : null}
+        <div>
+          <p lang="ar" className={styles.personalArabic}>
+            اِسْمِي <bdi>{name.trim()}</bdi>.{withCountry && place ? <> أَنَا مِنْ <bdi>{place}</bdi>.</> : null}
           </p>
-          <p className={styles.personalGloss}>
-            My name is {name.trim()}.{withCountry && place ? ` I'm from ${country === OTHER ? other.trim() : COUNTRIES.find((c) => c.ar === country)?.en}.` : ""}
+          <p lang="en" className="muted">
+            My name is {name.trim()}.{withCountry && placeEn ? ` I'm from ${placeEn}.` : ""}
           </p>
           <AudioControls text={spoken} />
         </div>
       ) : null}
-
       {!done ? (
-        <div className={styles.actions}>
+        <p>
           <button
             type="button"
-            className={buttonClass("dark", { small: true })}
             disabled={!ready}
             onClick={() => {
               setDone(true);
               onComplete({ outcome: "first-try", itemIds: exercise.itemIds });
             }}
           >
-            I said it aloud
+            <Bi t={UI.saidIt} layout="inline" />
           </button>
-        </div>
+        </p>
       ) : null}
-      <LiveRegion>
-        {done ? (
-          <Feedback tone="success" title="That's your introduction">
-            <p>You can use it with someone new today, in person or online.</p>
-          </Feedback>
-        ) : null}
-      </LiveRegion>
+      <LiveRegion>{done ? <Feedback tone="success" title={UI.gotIt} /> : null}</LiveRegion>
     </ExerciseShell>
   );
 }

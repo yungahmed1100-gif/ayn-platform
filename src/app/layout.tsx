@@ -22,11 +22,10 @@ const naskh = Noto_Naskh_Arabic({
 
 export const metadata: Metadata = {
   title: {
-    default: "Ayn ع: Learn Arabic you can understand, remember and use",
-    template: "%s · Ayn ع",
+    default: "عين ع · Ayn: Learn Arabic you can use",
+    template: "%s · عين Ayn",
   },
-  description:
-    "A thoughtful, welcoming way for adults to learn Arabic through real language, real culture and small moments of confident use. From your first letters to intermediate conversations.",
+  description: "Learn Arabic you can understand, remember and use. Short, real lessons for adult beginners.",
   metadataBase: new URL("https://ayn.example"),
 };
 
@@ -36,10 +35,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" dir="ltr" className={`${inter.variable} ${sourceSerif.variable} ${naskh.variable}`}>
+    <html lang="ar" dir="rtl" className={`${inter.variable} ${sourceSerif.variable} ${naskh.variable}`}>
       <body>
         <a className="skip-link" href="#main">
-          Skip to content
+          انتقل إلى المحتوى · Skip to content
         </a>
         <ProgressHydrator />
         <SiteHeader />

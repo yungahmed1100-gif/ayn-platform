@@ -1,43 +1,42 @@
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { UI, type Label } from "@/lib/uiText";
+import { Bi } from "@/components/ui/Bi";
 import styles from "./exercises.module.css";
 
 export type FeedbackTone = "success" | "retry" | "info" | "shown";
 
-const TONE: Record<FeedbackTone, { icon: IconName; title: string }> = {
-  success: { icon: "check", title: "That works" },
-  retry: { icon: "lightbulb", title: "Nearly. Here's a hint" },
-  info: { icon: "info", title: "Good to know" },
-  shown: { icon: "eye", title: "Here's the answer" },
+const TITLE: Record<FeedbackTone, Label> = {
+  success: UI.correct,
+  retry: UI.hint,
+  info: UI.done,
+  shown: UI.answer,
 };
+
+const MARK: Record<FeedbackTone, string> = { success: "✓", retry: "↻", info: "✓", shown: "→" };
 
 interface FeedbackProps {
   tone: FeedbackTone;
-  title?: string;
+  title?: Label;
   children?: ReactNode;
 }
 
-/**
- * Feedback order (agent.md §1.4): meaning first, then one useful correction, then a better
- * version and a retry. Status is never colour alone: always icon + words.
- */
+/** Meaning first, one fix, then retry. Status is never colour alone: symbol + words. */
 export function Feedback({ tone, title, children }: FeedbackProps) {
-  const { icon, title: defaultTitle } = TONE[tone];
   return (
-    <div className={`${styles.feedback} ${styles[`feedback-${tone}`]}`}>
-      <Icon name={icon} size={20} className={styles.feedbackIcon} />
-      <div className={styles.feedbackBody}>
-        <p className={styles.feedbackTitle}>{title ?? defaultTitle}</p>
-        {children ? <div className={styles.feedbackText}>{children}</div> : null}
-      </div>
+    <div className={`${styles.feedback} ${styles[tone]}`}>
+      <p className={styles.feedbackTitle}>
+        <span aria-hidden="true">{MARK[tone]} </span>
+        <Bi t={title ?? TITLE[tone]} layout="inline" />
+      </p>
+      {children}
     </div>
   );
 }
 
-/** Polite live region so screen readers announce feedback without stealing focus. */
+/** Polite live region: feedback is announced without moving focus. */
 export function LiveRegion({ children }: { children: ReactNode }) {
   return (
-    <div aria-live="polite" aria-atomic="true" className={styles.live}>
+    <div aria-live="polite" aria-atomic="true">
       {children}
     </div>
   );

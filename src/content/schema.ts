@@ -199,6 +199,7 @@ export const LessonSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   unitSlug: z.string(),
   title: z.string(),
+  titleAr: arabicText,
   /** Observable goal, phrased as an action. */
   outcome: z.string(),
   why: z.string(),
@@ -214,6 +215,7 @@ export const UnitSchema = z.object({
   slug: z.string(),
   level: z.enum(["Foundations", "A1", "A2", "B1"]),
   title: z.string(),
+  titleAr: arabicText,
   summary: z.string(),
   capabilities: z.array(CapabilitySchema).min(1),
   lessonSlugs: z.array(z.string()),

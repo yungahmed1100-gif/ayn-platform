@@ -18,5 +18,5 @@ export async function seedProgress(page: Page, state: Record<string, unknown>): 
 }
 
 export async function continueStep(page: Page): Promise<void> {
-  await page.getByRole("button", { name: /^(Continue|Finish lesson|Start)/ }).click();
+  await page.getByRole("button", { name: /(Continue|Finish lesson|Start)$/ }).click();
 }

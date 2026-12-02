@@ -12,6 +12,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "first-conversations",
     level: "Foundations",
     title: "First conversations",
+    titleAr: "محادثاتك الأولى",
     summary: "Greet people, introduce yourself, read your first letters and order a drink.",
     capabilities: [
       { id: "greet", text: "Can greet someone and reply naturally to common greetings." },
@@ -26,6 +27,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "the-whole-alphabet",
     level: "Foundations",
     title: "The whole alphabet",
+    titleAr: "الحروف كلها",
     summary: "All 28 letters in real words: shop signs, names and street labels.",
     capabilities: [
       { id: "read-alphabet", text: "Can recognise all 28 letters in their connected forms." },
@@ -38,6 +40,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "everyday-exchanges",
     level: "A1",
     title: "Everyday exchanges",
+    titleAr: "تعاملات يومية",
     summary: "Numbers, prices, family and simple questions about daily life.",
     capabilities: [
       { id: "prices", text: "Can ask how much something costs and understand the answer." },
@@ -50,6 +53,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "getting-around",
     level: "A1",
     title: "Getting around",
+    titleAr: "التنقّل",
     summary: "Directions, transport, times and the signs you meet along the way.",
     capabilities: [
       { id: "directions", text: "Can ask for and follow simple directions." },
@@ -62,6 +66,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "plans-and-past",
     level: "A2",
     title: "Plans and the past",
+    titleAr: "الخطط والماضي",
     summary: "Describe your day, talk about last weekend and make plans together.",
     capabilities: [
       { id: "past", text: "Can describe what you did yesterday in a short sequence." },
@@ -74,6 +79,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "reading-the-city",
     level: "A2",
     title: "Reading the city",
+    titleAr: "قراءة المدينة",
     summary: "Menus, notices and short messages, written without vowel marks.",
     capabilities: [
       { id: "menus", text: "Can read a simple menu without vowel marks." },
@@ -86,6 +92,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "conversations-with-depth",
     level: "B1",
     title: "Conversations with depth",
+    titleAr: "محادثات أعمق",
     summary: "Opinions, stories and the main idea of short news items.",
     capabilities: [
       { id: "opinions", text: "Can give and explain a simple opinion." },
@@ -98,6 +105,7 @@ export const PATH: readonly UnitInput[] = [
     slug: "dialect-bridge",
     level: "B1",
     title: "Dialect bridge",
+    titleAr: "جسر اللهجات",
     summary: "Carry your foundation into the spoken variety of the community you care about.",
     capabilities: [{ id: "dialect", text: "Can follow an everyday conversation in one chosen dialect." }],
     lessonSlugs: [],

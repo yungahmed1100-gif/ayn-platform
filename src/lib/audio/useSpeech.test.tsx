@@ -22,16 +22,16 @@ describe("AudioControls with a working voice", () => {
     setAudioSource(source);
     const onPlay = vi.fn();
     render(<AudioControls text="مَرْحَبًا" onPlay={onPlay} />);
-    await userEvent.click(screen.getByRole("button", { name: "Play" }));
-    await userEvent.click(screen.getByRole("button", { name: "Play slowly" }));
+    await userEvent.click(screen.getByRole("button", { name: /Listen/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Slow/ }));
     expect(source.speak).toHaveBeenNthCalledWith(1, "مَرْحَبًا", { rate: 1 });
     expect(source.speak).toHaveBeenNthCalledWith(2, "مَرْحَبًا", { rate: SLOW_RATE });
     expect(onPlay).toHaveBeenCalledTimes(2);
   });
 
-  test("compact controls keep accessible names", () => {
+  test("labels are bilingual", () => {
     setAudioSource(fakeSource());
-    render(<AudioControls text="شُكْرًا" compact />);
-    expect(screen.getByRole("button", { name: "Play: listen" })).toBeInTheDocument();
+    render(<AudioControls text="شُكْرًا" />);
+    expect(screen.getByRole("button", { name: /استمع/ })).toBeInTheDocument();
   });
 });

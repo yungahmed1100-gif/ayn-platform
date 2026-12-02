@@ -14,7 +14,7 @@ export function LearnHome() {
   const [editing, setEditing] = useState(false);
 
   if (!hydrated) {
-    return <div className={styles.placeholder} aria-busy="true" aria-label="Loading your path" />;
+    return <div className={styles.page} aria-busy="true" />;
   }
 
   if (!profile || editing) {
@@ -30,5 +30,5 @@ export function LearnHome() {
     );
   }
 
-  return <PathView profile={profile} onEdit={() => setEditing(true)} />;
+  return <PathView onEdit={() => setEditing(true)} />;
 }

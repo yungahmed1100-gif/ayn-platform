@@ -15,13 +15,13 @@ test("items that are due come back in review, and the schedule moves forward", a
   });
 
   await page.goto("/review");
-  await expect(page.getByRole("heading", { name: "3 phrases are ready" })).toBeVisible();
-  await page.getByRole("button", { name: /Start review/ }).click();
+  await expect(page.getByRole("heading", { name: /3 phrases are ready/ })).toBeVisible();
+  await page.getByRole("button", { name: /Start$/ }).click();
 
   for (let i = 0; i < 3; i += 1) {
-    await expect(page.getByText(`Review · ${i + 1} of 3`)).toBeVisible();
-    const advance = page.getByRole("button", { name: /^(Next|Finish)/ });
-    const options = page.locator("main ul[role=list] button");
+    await expect(page.getByText(`${i + 1}/3`, { exact: true })).toBeVisible();
+    const advance = page.getByRole("button", { name: /(Next|Finish)$/ });
+    const options = page.locator("main section ul button");
     const count = await options.count();
     for (let o = 0; o < count && (await advance.isDisabled()); o += 1) {
       if (await options.nth(o).isEnabled()) await options.nth(o).click();
@@ -29,9 +29,9 @@ test("items that are due come back in review, and the schedule moves forward", a
     await advance.click();
   }
 
-  await expect(page.getByRole("heading", { name: /You recalled \d of 3 without help/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /\d\/3 recalled without help/ })).toBeVisible();
   await page.goto("/review");
-  await expect(page.getByRole("heading", { name: /You.re all caught up/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /all caught up/ })).toBeVisible();
 });
 
 test("a learner returning after a break is welcomed back, not shamed", async ({ page }) => {
@@ -43,12 +43,12 @@ test("a learner returning after a break is welcomed back, not shamed", async ({ 
     lastVisitAt: Date.now() - 10 * DAY,
   });
   await page.goto("/learn");
-  await expect(page.getByText(/Good to see you again/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Continue lesson/ })).toBeVisible();
+  await expect(page.getByText(/Good to see you/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Continue/ })).toBeVisible();
 });
 
 test("corrupted saved data falls back to a clean start", async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem("ayn-progress", '{"state":{"items":"oops"},"version":1}'));
   await page.goto("/learn");
-  await expect(page.getByRole("heading", { name: /What would you most like Arabic for/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Why are you learning Arabic/ })).toBeVisible();
 });

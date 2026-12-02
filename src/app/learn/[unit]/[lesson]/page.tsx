@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {
   const { unit, lesson: slug } = await params;
   const lesson = getLesson(unit, slug);
-  return lesson ? { title: lesson.title, description: `You can ${lesson.outcome.toLowerCase()}` } : {};
+  return lesson ? { title: `${lesson.titleAr} · ${lesson.title}`, description: `You can ${lesson.outcome.toLowerCase()}` } : {};
 }
 
 export default async function LessonPage({ params }: LessonPageProps) {
@@ -28,7 +28,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
     <LessonPlayer
       lesson={lesson}
       capabilityText={capability?.text ?? lesson.outcome}
-      next={upcoming ? { title: upcoming.title, href: lessonHref(upcoming) } : null}
+      next={upcoming ? { title: upcoming.title, titleAr: upcoming.titleAr, href: lessonHref(upcoming) } : null}
     />
   );
 }

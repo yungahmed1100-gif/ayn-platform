@@ -1,6 +1,7 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
+import { UI } from "@/lib/uiText";
+import { Bi } from "@/components/ui/Bi";
 import styles from "./exercises.module.css";
 
 interface ArabicKeyboardProps {
@@ -10,30 +11,21 @@ interface ArabicKeyboardProps {
   disabled?: boolean;
 }
 
-/** A small on-screen keyboard: most beginners have no Arabic layout installed. */
+/** Plain on-screen keys: most beginners have no Arabic keyboard installed. */
 export function ArabicKeyboard({ keys, onKey, onBackspace, disabled = false }: ArabicKeyboardProps) {
   return (
-    <div className={styles.keyboard} role="group" aria-label="Arabic letters">
-      <div className={styles.keys} dir="rtl">
-        {keys.map((key) => (
-          <button
-            key={key}
-            type="button"
-            lang="ar"
-            className={styles.key}
-            onClick={() => onKey(key)}
-            disabled={disabled}
-          >
-            {key}
-          </button>
-        ))}
-        <button type="button" className={`${styles.key} ${styles.keyWide}`} onClick={() => onKey(" ")} disabled={disabled}>
-          space
+    <p className={styles.keys} role="group" aria-label="Arabic letters">
+      {keys.map((key) => (
+        <button key={key} type="button" lang="ar" className={styles.key} onClick={() => onKey(key)} disabled={disabled}>
+          {key}
         </button>
-        <button type="button" className={styles.key} onClick={onBackspace} disabled={disabled} aria-label="Delete last letter">
-          <Icon name="backspace" size={20} />
-        </button>
-      </div>
-    </div>
+      ))}
+      <button type="button" onClick={() => onKey(" ")} disabled={disabled}>
+        <Bi t={UI.space} layout="inline" />
+      </button>
+      <button type="button" onClick={onBackspace} disabled={disabled} aria-label="Delete last letter">
+        ⌫ <Bi t={UI.delete} layout="inline" />
+      </button>
+    </p>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { stripHarakat } from "@/lib/arabic";
+import { UI } from "@/lib/uiText";
 import { translitModeFor } from "@/stores/progressModel";
 import { useProgress } from "@/stores/progress";
 import { useReadingPrefs } from "@/stores/readingPrefs";
+import { Bi } from "@/components/ui/Bi";
 import { AudioControls } from "./AudioControls";
 import styles from "./Arabic.module.css";
 
@@ -16,58 +18,43 @@ interface ArabicTextProps {
   itemId?: string;
   size?: "md" | "lg" | "xl";
   audio?: boolean;
-  /** Force transliteration on or behind a tap regardless of preference. */
   translitMode?: "show" | "tap" | "hide";
   /** Shown above the text, e.g. the speaker's name. */
   label?: string;
-  className?: string;
 }
 
-/**
- * The three-layer model: Arabic script first, then pronunciation support, then meaning.
- * Each layer is visually separate; transliteration is scaffolding, not a substitute.
- */
-export function ArabicText({
-  ar,
-  translit,
-  meaning,
-  itemId,
-  size = "md",
-  audio = true,
-  translitMode,
-  label,
-  className,
-}: ArabicTextProps) {
+/** Script first, then pronunciation, then meaning: three separate layers. */
+export function ArabicText({ ar, translit, meaning, itemId, size = "md", audio = true, translitMode, label }: ArabicTextProps) {
   const harakat = useReadingPrefs((state) => state.harakat);
   const profile = useProgress((state) => state.profile);
   const box = useProgress((state) => (itemId ? state.items[itemId]?.box : undefined));
   const [revealed, setRevealed] = useState(false);
-  const translitId = useId();
   const mode = translitMode ?? translitModeFor(profile, box);
-  const shown = harakat ? ar : stripHarakat(ar);
 
   return (
-    <div className={[styles.block, styles[size], className].filter(Boolean).join(" ")}>
+    <div className={`${styles.block} ${styles[size]}`}>
       {label ? <p className={styles.label}>{label}</p> : null}
-      <div className={styles.row}>
-        <p lang="ar" dir="rtl" className={styles.script}>
-          {shown}
+      <p lang="ar" className={styles.script}>
+        {harakat ? ar : stripHarakat(ar)}
+      </p>
+      {translit && (mode === "show" || revealed) ? (
+        <p lang="en" className={styles.translit}>
+          {translit}
         </p>
-        {audio ? <AudioControls text={ar} compact={size === "md"} /> : null}
-      </div>
-      {translit && mode === "show" ? <p className={styles.translit}>{translit}</p> : null}
-      {translit && mode === "tap" ? (
-        revealed ? (
-          <p className={styles.translit} id={translitId}>
-            {translit}
-          </p>
-        ) : (
-          <button type="button" className={styles.reveal} onClick={() => setRevealed(true)}>
-            Show pronunciation
-          </button>
-        )
       ) : null}
-      {meaning ? <p className={styles.meaning}>{meaning}</p> : null}
+      {translit && mode === "tap" && !revealed ? (
+        <p>
+          <button type="button" onClick={() => setRevealed(true)}>
+            <Bi t={UI.showPronunciation} layout="inline" />
+          </button>
+        </p>
+      ) : null}
+      {meaning ? (
+        <p lang="en" className={styles.meaning}>
+          {meaning}
+        </p>
+      ) : null}
+      {audio ? <AudioControls text={ar} /> : null}
     </div>
   );
 }

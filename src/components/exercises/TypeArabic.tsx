@@ -3,9 +3,10 @@
 import { useId, useState } from "react";
 import type { Exercise } from "@/content/schema";
 import { answersMatch } from "@/lib/arabic";
+import { UI } from "@/lib/uiText";
 import { RichText } from "@/components/arabic/RichText";
 import { ArabicText } from "@/components/arabic/ArabicText";
-import { buttonClass } from "@/components/ui/button";
+import { Bi } from "@/components/ui/Bi";
 import { ArabicKeyboard } from "./ArabicKeyboard";
 import { ExerciseShell } from "./ExerciseShell";
 import { Feedback, LiveRegion } from "./Feedback";
@@ -44,16 +45,15 @@ export function TypeArabic({ exercise, onComplete }: ExerciseProps<TypeEx>) {
           if (!attempts.done && value.trim()) check();
         }}
       >
-        <label htmlFor={inputId} className={styles.fieldLabel}>
-          Your answer
+        <label htmlFor={inputId}>
+          <Bi t={UI.answer} layout="inline" />
         </label>
         <input
           id={inputId}
-          className={styles.arabicInput}
           lang="ar"
           dir="rtl"
+          className={styles.arabicInput}
           autoComplete="off"
-          autoCorrect="off"
           spellCheck={false}
           value={value}
           readOnly={attempts.done}
@@ -66,19 +66,18 @@ export function TypeArabic({ exercise, onComplete }: ExerciseProps<TypeEx>) {
           onBackspace={() => setValue((v) => [...v].slice(0, -1).join(""))}
         />
         {!attempts.done ? (
-          <div className={styles.actions}>
-            <button type="submit" className={buttonClass("dark", { small: true })} disabled={!value.trim()}>
-              Check
+          <p className={styles.actions}>
+            <button type="submit" disabled={!value.trim()}>
+              <Bi t={UI.check} layout="inline" />
             </button>
             {attempts.state === "retry" ? (
-              <button type="button" className={styles.textButton} onClick={showAnswer}>
-                Show me the answer
+              <button type="button" onClick={showAnswer}>
+                <Bi t={UI.showAnswer} layout="inline" />
               </button>
             ) : null}
-          </div>
+          </p>
         ) : null}
       </form>
-      <p className={styles.instruction}>Vowel marks and hamza are optional here; we only check the letters.</p>
       <LiveRegion>
         {attempts.state === "retry" ? (
           <Feedback tone="retry">
@@ -88,7 +87,7 @@ export function TypeArabic({ exercise, onComplete }: ExerciseProps<TypeEx>) {
           </Feedback>
         ) : null}
         {attempts.done ? (
-          <Feedback tone={attempts.state === "shown" ? "shown" : "success"} title={attempts.state === "shown" ? undefined : "Well typed"}>
+          <Feedback tone={attempts.state === "shown" ? "shown" : "success"}>
             <ArabicText ar={exercise.answer} />
           </Feedback>
         ) : null}
