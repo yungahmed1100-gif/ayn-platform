@@ -1,0 +1,142 @@
+import type { LessonInput } from "./types";
+
+export const firstLetters: LessonInput = {
+  slug: "first-letters",
+  unitSlug: "first-conversations",
+  title: "Read your first letters",
+  outcome: "Recognise six Arabic letters and read four short, real words.",
+  why: "Five common letters share one shape and differ only by their dots. Learning them together gives you a big share of everyday reading quickly.",
+  minutes: 12,
+  variety: "msa",
+  newItemIds: ["bayt", "bab", "bint", "tin"],
+  capabilityId: "first-letters",
+  steps: [
+    {
+      kind: "notice",
+      title: "A word on a door",
+      setting: "A sign on a door in a small guesthouse reads:",
+      lines: [{ speaker: "Sign", ar: "بَاب", translit: "bāb", meaning: "door" }],
+      question: {
+        type: "choose",
+        prompt: "Arabic is read right to left. How many times does the letter ب (b) appear in this word?",
+        options: [
+          { label: "Once", arabic: false, why: "Look at both ends of the word. There is a dot under the first letter and under the last." },
+          { label: "Twice", arabic: false },
+          { label: "Three times", arabic: false, why: "The tall stroke in the middle is a different letter: ا (alif, a long “a”)." },
+        ],
+        answer: 1,
+        itemIds: [],
+        hint: "ب has one dot underneath. Count the dots below the line.",
+        hideTranslit: false,
+      },
+    },
+    {
+      kind: "clarify",
+      title: "One shape, different dots",
+      body: [
+        "At the start or in the middle of a word, ب ت ث ن ي all use the same small “tooth” shape. Only the dots tell them apart.",
+        "One dot below is b. Two dots above is t. Three dots above is th. One dot above is n. Two dots below is y (or a long ī).",
+        "ا (alif) is a single tall stroke. It never joins to the letter after it, so a small gap follows it.",
+      ],
+      pattern: { ar: "بـ تـ ثـ نـ يـ", gloss: "b · t · th · n · y: the same tooth, different dots" },
+    },
+    {
+      kind: "letters",
+      title: "Explore the letters",
+      intro: "Tap a form to hear the letter. Letters change shape slightly depending on where they sit in a word.",
+      letters: [
+        { char: "ا", name: "alif", sound: "a long “ā”, as in “father”", forms: { isolated: "ا", initial: "ا", medial: "ـا", final: "ـا" }, note: "Never joins to the letter after it." },
+        { char: "ب", name: "bāʾ", sound: "b, as in “bed”", forms: { isolated: "ب", initial: "بـ", medial: "ـبـ", final: "ـب" } },
+        { char: "ت", name: "tāʾ", sound: "t, as in “ten”", forms: { isolated: "ت", initial: "تـ", medial: "ـتـ", final: "ـت" } },
+        { char: "ث", name: "thāʾ", sound: "th, as in “think”", forms: { isolated: "ث", initial: "ثـ", medial: "ـثـ", final: "ـث" } },
+        { char: "ن", name: "nūn", sound: "n, as in “now”", forms: { isolated: "ن", initial: "نـ", medial: "ـنـ", final: "ـن" } },
+        { char: "ي", name: "yāʾ", sound: "y as in “yes”, or a long “ī”", forms: { isolated: "ي", initial: "يـ", medial: "ـيـ", final: "ـي" } },
+      ],
+    },
+    {
+      kind: "exercise",
+      stage: "practice",
+      exercise: {
+        type: "choose",
+        prompt: "Which letter has two dots above?",
+        options: [
+          { label: "ب", arabic: true, why: "ب has one dot below. It is b." },
+          { label: "ت", arabic: true },
+          { label: "ث", arabic: true, why: "ث has three dots above. It is th." },
+        ],
+        answer: 1,
+        itemIds: [],
+        hint: "Count the dots above each shape.",
+        hideTranslit: true,
+      },
+    },
+    {
+      kind: "exercise",
+      stage: "practice",
+      exercise: {
+        type: "listen-choose",
+        prompt: "Listen. Which word did you hear?",
+        itemId: "bayt",
+        options: ["house", "door", "girl"],
+        answer: 0,
+        hint: "The middle sound is “ay”, like in “bye”. That is the ي.",
+      },
+    },
+    {
+      kind: "exercise",
+      stage: "practice",
+      exercise: {
+        type: "type-arabic",
+        prompt: "Type the word for “door” using the keyboard below.",
+        answer: "باب",
+        accept: [],
+        keys: ["ا", "ب", "ت", "ث", "ن", "ي"],
+        itemIds: ["bab"],
+        hint: "b + ā + b. The long ā is the tall alif in the middle.",
+      },
+    },
+    {
+      kind: "exercise",
+      stage: "practice",
+      exercise: {
+        type: "trace",
+        prompt: "Trace the letter with your finger, mouse or stylus. Start on the right.",
+        letter: "ب",
+        name: "bāʾ",
+      },
+    },
+    {
+      kind: "exercise",
+      stage: "retrieval",
+      exercise: {
+        type: "choose",
+        prompt: "Quick recall from your last lesson: someone says السَّلَامُ عَلَيْكُمْ. What do you reply?",
+        options: [
+          { label: "وَعَلَيْكُمُ السَّلَامُ", arabic: true },
+          { label: "صَبَاحُ النُّورِ", arabic: true, why: "That answers صَبَاحُ الْخَيْرِ (good morning). The reply to “peace be upon you” echoes it." },
+        ],
+        answer: 0,
+        itemIds: ["wa-alaykum-as-salam"],
+        hint: "The reply starts with وَ (and) and repeats the key word.",
+        hideTranslit: true,
+      },
+    },
+    {
+      kind: "exercise",
+      stage: "task",
+      exercise: {
+        type: "choose",
+        prompt: "Real-world check: you're reading labels on a children's picture-book shelf. Which word means “girl”?",
+        options: [
+          { label: "بَيْت", arabic: true, why: "بَيْت is “house”: b, then y, then t." },
+          { label: "بِنْت", arabic: true },
+          { label: "تِين", arabic: true, why: "تِين is “figs”: it starts with ت (two dots above)." },
+        ],
+        answer: 1,
+        itemIds: ["bint", "bayt", "tin"],
+        hint: "“Girl” is bint: b, n, t. Find one dot below, then one dot above, then two dots above.",
+        hideTranslit: true,
+      },
+    },
+  ],
+};

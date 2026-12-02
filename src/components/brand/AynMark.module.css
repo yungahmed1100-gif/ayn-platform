@@ -1,0 +1,19 @@
+.flat {
+  display: inline-block;
+  flex: none;
+  -webkit-mask: url("/brand/ayn-mark-sm.webp") center / contain no-repeat;
+  mask: url("/brand/ayn-mark-sm.webp") center / contain no-repeat;
+}
+
+.ink {
+  background-color: var(--ink-950);
+}
+
+.ivory {
+  background-color: var(--paper-50);
+}
+
+.large {
+  -webkit-mask-image: url("/brand/ayn-mark.webp");
+  mask-image: url("/brand/ayn-mark.webp");
+}

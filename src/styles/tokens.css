@@ -1,0 +1,102 @@
+/*
+ * ع design tokens. Source of truth: docs/brand/visual-identity.md §11.
+ * Additions: text-safe "-700" shades (the doc's 500/600 shades fail WCAG AA as body text
+ * on paper; see src/lib/palette.ts + color.test.ts), spacing, type and motion scales.
+ */
+:root {
+  /* Core palette (identity doc) */
+  --ink-950: #171613;
+  --ink-800: #302d27;
+  --paper-50: #faf8f1;
+  --paper-100: #f2eee3;
+  --gold-500: #d9a928;
+  --gold-600: #b98913;
+  --gold-200: #f1d98b;
+  --clay-500: #b9684e;
+  --sage-500: #6e806a;
+  --sky-500: #5f8490;
+  --error-600: #a94f46;
+
+  /* Text-safe additions (AA on paper-50 and paper-100) */
+  --ink-600: #5c574c;
+  --gold-700: #8a6508;
+  --clay-700: #8e4a34;
+  --sage-700: #4d5c4a;
+  --sky-700: #3f5f69;
+  --paper-200: #e6e0cf;
+
+  /* Semantic roles */
+  --color-bg: var(--paper-50);
+  --color-surface: #fffdf7;
+  --color-surface-soft: var(--paper-100);
+  --color-text: var(--ink-950);
+  --color-heading: var(--ink-800);
+  --color-muted: var(--ink-600);
+  --color-rule: var(--paper-200);
+  --color-accent: var(--gold-500);
+  --color-accent-text: var(--gold-700);
+  --color-success: var(--sage-700);
+  --color-success-soft: #e4eadf;
+  --color-info: var(--sky-700);
+  --color-info-soft: #e1eaec;
+  --color-error: var(--error-600);
+  --color-error-soft: #f4e2dd;
+  --color-selected: var(--gold-200);
+
+  /* Typography */
+  --font-latin-ui: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-editorial: var(--font-source-serif), "Source Serif 4", Georgia, serif;
+  --font-arabic-reading: var(--font-naskh), "Noto Naskh Arabic", "Geeza Pro", serif;
+
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-base: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem); /* 17–19px */
+  --text-lg: 1.25rem;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); /* 22–28px */
+  --text-h2: clamp(1.625rem, 1.3rem + 1.2vw, 2.375rem); /* 26–38px */
+  --text-h1: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); /* 32–56px */
+  --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.75rem); /* 40–76px */
+  --text-arabic: clamp(1.75rem, 1.5rem + 1vw, 2.25rem); /* ≥ 24px for anything a learner reads */
+  --text-arabic-lg: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  --text-arabic-xl: clamp(4rem, 3rem + 5vw, 7rem);
+
+  --leading-body: 1.62;
+  --leading-tight: 1.08;
+  --leading-arabic: 1.9;
+
+  /* Spacing: 4px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 80px;
+  --space-10: 96px;
+  --space-11: 128px;
+  --space-section: clamp(4rem, 2.5rem + 6vw, 8rem);
+
+  /* Shape */
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-large: 20px;
+  --radius-pill: 999px;
+  --shadow-card: 0 12px 32px rgba(23, 22, 19, 0.08);
+  --shadow-lift: 0 18px 40px rgba(23, 22, 19, 0.12);
+  --hairline: 1px solid var(--color-rule);
+  --focus-ring: 0 0 0 3px rgba(217, 169, 40, 0.55);
+
+  /* Motion: calm and purposeful */
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --duration-slow: 420ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --measure: 66ch;
+  --measure-arabic: 42ch;
+  --page-max: 1240px;
+  --gutter: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+}
