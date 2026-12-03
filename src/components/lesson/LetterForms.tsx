@@ -51,7 +51,7 @@ export function LetterForms({ title, letters }: { title: string; letters: readon
           <tr>
             {POSITIONS.map(([key]) => (
               <td key={key}>
-                <button type="button" lang="ar" onClick={() => status === "ready" && void speak(letter.char, { rate: 0.8 })}>
+                <button type="button" data-variant="key" lang="ar" onClick={() => status === "ready" && void speak(letter.char, { rate: 0.8 })}>
                   {letter.forms[key]}
                 </button>
               </td>

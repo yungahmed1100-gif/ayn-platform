@@ -29,6 +29,8 @@ export function OptionList({ options, correctIndex, ruledOut, locked, onPick, la
           <li key={option.key}>
             <button
               type="button"
+              data-variant="option"
+              data-state={right ? "correct" : out ? "out" : undefined}
               aria-disabled={locked || out}
               onClick={() => !locked && !out && onPick(index)}
               className={option.arabic ? styles.optionArabic : undefined}

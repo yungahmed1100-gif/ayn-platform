@@ -84,7 +84,7 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
           />
           {!showMeanings ? (
             <p>
-              <button type="button" onClick={() => setShowMeanings(true)}>
+              <button type="button" data-variant="help" onClick={() => setShowMeanings(true)}>
                 <Bi t={UI.stuck} layout="inline" />
               </button>
             </p>

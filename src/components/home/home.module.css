@@ -13,11 +13,6 @@
   font-size: var(--text-h2);
 }
 
-.cta {
-  font-size: var(--text-lg);
-  font-weight: 700;
-}
-
 /* Scroll reveal: progressive enhancement, content is fully visible without support. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

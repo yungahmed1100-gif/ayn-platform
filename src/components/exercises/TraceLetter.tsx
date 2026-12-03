@@ -66,7 +66,7 @@ export function TraceLetter({ exercise, onComplete }: ExerciseProps<Trace>) {
       </svg>
       {!done ? (
         <p className={styles.actions}>
-          <button type="button" onClick={finish} disabled={strokes.length === 0}>
+          <button type="button" data-variant="primary" onClick={finish} disabled={strokes.length === 0}>
             <Bi t={UI.done} layout="inline" />
           </button>
           <button type="button" onClick={() => setStrokes([])} disabled={strokes.length === 0}>

@@ -46,11 +46,6 @@
   gap: var(--space-4);
 }
 
-.primary {
-  font-size: var(--text-lg);
-  font-weight: 700;
-}
-
 .units {
   display: grid;
   gap: var(--space-5);

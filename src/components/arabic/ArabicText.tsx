@@ -44,7 +44,7 @@ export function ArabicText({ ar, translit, meaning, itemId, size = "md", audio =
       ) : null}
       {translit && mode === "tap" && !revealed ? (
         <p>
-          <button type="button" onClick={() => setRevealed(true)}>
+          <button type="button" data-variant="help" onClick={() => setRevealed(true)}>
             <Bi t={UI.showPronunciation} layout="inline" />
           </button>
         </p>

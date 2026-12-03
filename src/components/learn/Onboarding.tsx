@@ -64,7 +64,7 @@ export function Onboarding({ initial, onDone }: OnboardingProps) {
         ))}
       </fieldset>
       <p className={styles.actions}>
-        <button type="submit" disabled={!value}>
+        <button type="submit" data-variant="primary" disabled={!value}>
           <Bi t={last ? UI.start : UI.next} layout="inline" />
         </button>
         {step > 0 ? (

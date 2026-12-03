@@ -1,0 +1,170 @@
+/*
+ * Buttons: native <button> elements (and links that act as buttons) with a themed face.
+ * Colour tells the learner what a button does:
+ *   primary  gold     move forward: Start, Check, Next, Continue, Finish
+ *   (none)   outline  neutral: Back, Edit, Practise again, Stop for now
+ *   help     sky      get support: Show text, Show answer, Stuck
+ *   audio    sage     sound: Listen, Slow, Record
+ *   danger   clay-red destructive: Clear progress
+ *   option   card     an answer to choose; turns sage when right, red when ruled out
+ *   key      tile     a letter or word tile to tap
+ * Rules use :where() so component classes (hero tiles, footer toggle) can still override.
+ */
+
+:where(button, a[data-variant]) {
+  --btn-bg: var(--color-surface);
+  --btn-fg: var(--ink-950);
+  --btn-border: var(--ink-600);
+  --btn-hover-bg: var(--paper-100);
+  --btn-shadow: 0 2px 0 rgba(23, 22, 19, 0.18);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0.5em 1.1em;
+  border: 1.5px solid var(--btn-border);
+  border-radius: var(--radius-control);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--btn-shadow);
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    translate var(--duration-fast) var(--ease-out);
+}
+
+:where(button, a[data-variant]):hover {
+  background: var(--btn-hover-bg);
+}
+
+:where(button, a[data-variant]):active {
+  translate: 0 2px;
+  box-shadow: none;
+}
+
+/* Forward */
+:where(button, a)[data-variant="primary"] {
+  --btn-bg: var(--gold-500);
+  --btn-fg: var(--ink-950);
+  --btn-border: var(--gold-600);
+  --btn-hover-bg: #e5b73a;
+  --btn-shadow: 0 3px 0 var(--gold-700), 0 8px 18px rgba(217, 169, 40, 0.25);
+  font-weight: 700;
+}
+
+/* Help */
+:where(button, a)[data-variant="help"] {
+  --btn-bg: var(--color-info-soft);
+  --btn-fg: var(--sky-700);
+  --btn-border: #9fb8bf;
+  --btn-hover-bg: #d0dfe2;
+  --btn-shadow: 0 2px 0 rgba(63, 95, 105, 0.25);
+}
+
+/* Sound */
+:where(button, a)[data-variant="audio"] {
+  --btn-bg: var(--color-success-soft);
+  --btn-fg: var(--sage-700);
+  --btn-border: #a9b9a3;
+  --btn-hover-bg: #d5dfce;
+  --btn-shadow: 0 2px 0 rgba(77, 92, 74, 0.25);
+}
+
+/* Destructive */
+:where(button, a)[data-variant="danger"] {
+  --btn-bg: var(--color-surface);
+  --btn-fg: var(--error-600);
+  --btn-border: var(--error-600);
+  --btn-hover-bg: var(--color-error-soft);
+  --btn-shadow: 0 2px 0 rgba(169, 79, 70, 0.25);
+}
+
+:where(button, a)[data-variant="danger-solid"] {
+  --btn-bg: var(--error-600);
+  --btn-fg: #fff;
+  --btn-border: #8f3f37;
+  --btn-hover-bg: #963f37;
+  --btn-shadow: 0 3px 0 #7a332c;
+  font-weight: 700;
+}
+
+/* Answer options: wide cards that clearly invite a choice. */
+:where(button)[data-variant="option"] {
+  --btn-border: var(--paper-200);
+  --btn-hover-bg: #fff8e6;
+  --btn-shadow: 0 3px 0 var(--paper-200), 0 6px 14px rgba(23, 22, 19, 0.06);
+  justify-content: flex-start;
+  min-width: min(100%, 320px);
+  padding: 0.7em 1.2em;
+  border-radius: var(--radius-card);
+  font-weight: 500;
+  text-align: start;
+}
+
+:where(button)[data-variant="option"]:not([aria-disabled="true"]):hover {
+  border-color: var(--gold-500);
+}
+
+:where(button)[data-variant="option"][data-state="correct"] {
+  --btn-bg: var(--color-success-soft);
+  --btn-fg: var(--sage-700);
+  --btn-border: var(--sage-700);
+  --btn-shadow: 0 3px 0 var(--sage-700);
+  font-weight: 700;
+}
+
+:where(button)[data-variant="option"][data-state="out"] {
+  --btn-bg: var(--color-error-soft);
+  --btn-fg: var(--error-600);
+  --btn-border: #d9a59e;
+  --btn-shadow: none;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Tiles: letters, words and keyboard keys. */
+:where(button)[data-variant="key"] {
+  --btn-bg: var(--paper-100);
+  --btn-border: #cfc6ad;
+  --btn-hover-bg: var(--gold-200);
+  --btn-shadow: 0 3px 0 #cfc6ad;
+  min-width: 48px;
+  padding: 0.35em 0.8em;
+  font-weight: 500;
+}
+
+/* Inactive: still reads as a button, clearly not available yet. */
+:where(button):disabled,
+:where(button)[aria-disabled="true"]:not([data-state]) {
+  --btn-bg: var(--paper-100);
+  --btn-fg: var(--ink-600);
+  --btn-border: var(--paper-200);
+  --btn-hover-bg: var(--paper-100);
+  --btn-shadow: none;
+  cursor: not-allowed;
+  translate: none;
+}
+
+:where(button)[aria-disabled="true"][data-state] {
+  cursor: default;
+  translate: none;
+}
+
+:where(button)[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Links styled as buttons keep the button's text colour, not the link blue. */
+a[data-variant],
+a[data-variant]:visited {
+  color: var(--btn-fg);
+}

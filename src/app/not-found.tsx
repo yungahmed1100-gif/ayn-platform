@@ -9,7 +9,7 @@ export default function NotFound() {
       <h1>
         <Bi t={{ ar: "الصفحة غير موجودة", en: "Page not found" }} />
       </h1>
-      <Link href="/learn">
+      <Link href="/learn" data-variant="primary">
         <Bi t={UI.yourPath} layout="inline" />
       </Link>
     </section>

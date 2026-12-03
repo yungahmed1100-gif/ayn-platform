@@ -72,7 +72,7 @@ export function LessonPlayer({ lesson, capabilityText, next }: LessonPlayerProps
   return (
     <div className={styles.player}>
       <p className={styles.toolbar}>
-        <Link href="/learn">
+        <Link href="/learn" data-variant="secondary">
           <Bi t={UI.yourPath} layout="inline" />
         </Link>
         <label>
@@ -105,7 +105,7 @@ export function LessonPlayer({ lesson, capabilityText, next }: LessonPlayerProps
 
       {phase.kind !== "wrap" ? (
         <p className={styles.footer}>
-          <button type="button" onClick={goNext} disabled={phase.kind === "step" && !stepDone}>
+          <button type="button" data-variant="primary" onClick={goNext} disabled={phase.kind === "step" && !stepDone}>
             <Bi t={phase.kind === "intro" ? UI.start : index === total - 1 ? UI.finishLesson : UI.continue} layout="inline" />
           </button>
         </p>

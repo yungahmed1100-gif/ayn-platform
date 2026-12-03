@@ -36,11 +36,11 @@ export function SpeakAloud({ exercise, onComplete }: ExerciseProps<Speak>) {
       {canRecord ? (
         <p className={styles.actions}>
           {recorder.state === "recording" ? (
-            <button type="button" onClick={recorder.stop}>
+            <button type="button" data-variant="audio" onClick={recorder.stop}>
               ■ <Bi t={UI.stop} layout="inline" />
             </button>
           ) : (
-            <button type="button" onClick={() => void recorder.start()} disabled={recorder.state === "requesting" || rating !== null}>
+            <button type="button" data-variant="audio" onClick={() => void recorder.start()} disabled={recorder.state === "requesting" || rating !== null}>
               ● <Bi t={recorder.state === "recorded" ? UI.recordAgain : UI.record} layout="inline" />
             </button>
           )}

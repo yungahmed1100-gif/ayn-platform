@@ -12,3 +12,25 @@
   color: rgba(250, 248, 241, 0.72);
   font-size: var(--text-sm);
 }
+
+/* Ghost button on ink. */
+.motion {
+  margin-block-start: var(--space-3);
+  border: 1.5px solid rgba(241, 217, 139, 0.6);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--gold-200);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.motion:hover {
+  border-color: var(--gold-200);
+  background: rgba(241, 217, 139, 0.12);
+}
+
+.motion[aria-pressed="true"] {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+  color: var(--ink-950);
+}

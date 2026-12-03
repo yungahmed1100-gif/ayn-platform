@@ -81,11 +81,11 @@ export function MatchPairs({ exercise, onComplete }: ExerciseProps<Match>) {
       </ul>
       {!complete ? (
         <p className={styles.actions}>
-          <button type="button" onClick={check} disabled={items.some((i) => !locked.has(i.id) && !choices[i.id])}>
+          <button type="button" data-variant="primary" onClick={check} disabled={items.some((i) => !locked.has(i.id) && !choices[i.id])}>
             <Bi t={UI.check} layout="inline" />
           </button>
           {missed.size > 0 ? (
-            <button type="button" onClick={showAnswers}>
+            <button type="button" data-variant="help" onClick={showAnswers}>
               <Bi t={UI.showAnswer} layout="inline" />
             </button>
           ) : null}

@@ -32,7 +32,7 @@ export function FirstTaste() {
       </div>
       {done ? (
         <p>
-          <Link href="/learn" className={styles.cta}>
+          <Link href="/learn" data-variant="primary">
             <Bi t={UI.continue} layout="inline" />: <span lang="en">Lesson 1</span>
           </Link>
         </p>

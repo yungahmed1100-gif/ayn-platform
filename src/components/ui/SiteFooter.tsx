@@ -10,7 +10,7 @@ export function SiteFooter() {
       <p lang="en" className={styles.en}>
         Modern Standard Arabic unless labelled. Progress is saved in this browser only.
       </p>
-      <MotionToggle />
+      <MotionToggle className={styles.motion} />
     </footer>
   );
 }

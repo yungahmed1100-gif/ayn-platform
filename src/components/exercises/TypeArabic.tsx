@@ -67,11 +67,11 @@ export function TypeArabic({ exercise, onComplete }: ExerciseProps<TypeEx>) {
         />
         {!attempts.done ? (
           <p className={styles.actions}>
-            <button type="submit" disabled={!value.trim()}>
+            <button type="submit" data-variant="primary" disabled={!value.trim()}>
               <Bi t={UI.check} layout="inline" />
             </button>
             {attempts.state === "retry" ? (
-              <button type="button" onClick={showAnswer}>
+              <button type="button" data-variant="help" onClick={showAnswer}>
                 <Bi t={UI.showAnswer} layout="inline" />
               </button>
             ) : null}

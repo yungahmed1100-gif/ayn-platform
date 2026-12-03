@@ -46,7 +46,7 @@ export function ProgressView() {
         </ul>
       ) : (
         <p>
-          <Link href="/learn">
+          <Link href="/learn" data-variant="primary">
             <Bi t={UI.startLearning} layout="inline" />
           </Link>
         </p>
@@ -107,6 +107,7 @@ export function ProgressView() {
             <>
               <button
                 type="button"
+                data-variant="danger-solid"
                 onClick={() => {
                   state.reset();
                   setConfirmReset(false);
@@ -119,7 +120,7 @@ export function ProgressView() {
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => setConfirmReset(true)}>
+            <button type="button" data-variant="danger" onClick={() => setConfirmReset(true)}>
               <Bi t={UI.clearProgress} layout="inline" />
             </button>
           )}

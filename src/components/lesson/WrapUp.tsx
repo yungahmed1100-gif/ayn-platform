@@ -51,15 +51,15 @@ export function WrapUp({ capabilityText, results, next, onRestart }: WrapUpProps
       </p>
       <p className={styles.actions}>
         {next ? (
-          <Link href={next.href}>
+          <Link href={next.href} data-variant="primary">
             <Bi t={{ ar: `${UI.next.ar}: ${next.titleAr}`, en: `${UI.next.en}: ${next.title}` }} />
           </Link>
         ) : (
-          <Link href="/review">
+          <Link href="/review" data-variant="primary">
             <Bi t={UI.review} layout="inline" />
           </Link>
         )}
-        <Link href="/learn">
+        <Link href="/learn" data-variant="secondary">
           <Bi t={UI.yourPath} layout="inline" />
         </Link>
         <button type="button" onClick={onRestart}>

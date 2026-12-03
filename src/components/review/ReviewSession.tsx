@@ -96,7 +96,7 @@ export function ReviewSession() {
         </p>
         <ReviewCard key={`${question.item.id}-${index}`} question={question} onDone={onDone} />
         <p className={styles.footer}>
-          <button type="button" onClick={advance} disabled={!answered}>
+          <button type="button" data-variant="primary" onClick={advance} disabled={!answered}>
             <Bi t={index < session.questions.length - 1 ? UI.next : UI.finish} layout="inline" />
           </button>
         </p>
@@ -116,7 +116,7 @@ export function ReviewSession() {
           {session.counts ? `Next review: ${upcoming ? describeWhen(upcoming, now) : "after your next lesson"}.` : "Extra practice doesn't change your schedule."}
         </p>
         <p>
-          <Link href="/learn">
+          <Link href="/learn" data-variant="secondary">
             <Bi t={UI.yourPath} layout="inline" />
           </Link>
         </p>
@@ -134,7 +134,7 @@ export function ReviewSession() {
           Phrases from your lessons come back here, spaced over days.
         </p>
         <p>
-          <Link href="/learn">
+          <Link href="/learn" data-variant="primary">
             <Bi t={UI.startLearning} layout="inline" />
           </Link>
         </p>
@@ -151,7 +151,7 @@ export function ReviewSession() {
             <Bi t={{ ar: `${due.length} للمراجعة`, en: `${due.length} ${due.length === 1 ? "phrase is" : "phrases are"} ready` }} />
           </h1>
           <p>
-            <button type="button" onClick={() => start(due, true)}>
+            <button type="button" data-variant="primary" onClick={() => start(due, true)}>
               <Bi t={UI.start} layout="inline" />
             </button>
           </p>

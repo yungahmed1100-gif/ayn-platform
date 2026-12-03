@@ -32,10 +32,10 @@ export function AudioControls({ text, onPlay }: AudioControlsProps) {
 
   return (
     <span className={styles.audio}>
-      <button type="button" onClick={() => play(1)} aria-busy={speaking}>
+      <button type="button" data-variant="audio" onClick={() => play(1)} aria-busy={speaking}>
         ▶ <Bi t={UI.listen} layout="inline" />
       </button>
-      <button type="button" onClick={() => play(SLOW_RATE)}>
+      <button type="button" data-variant="audio" onClick={() => play(SLOW_RATE)}>
         <Bi t={UI.slow} layout="inline" />
       </button>
     </span>

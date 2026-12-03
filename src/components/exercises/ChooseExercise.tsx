@@ -80,7 +80,7 @@ export function ChooseExercise({ exercise, onComplete }: ExerciseProps<Choose>) 
       </LiveRegion>
       {attempts.state === "retry" ? (
         <p>
-          <button type="button" onClick={showAnswer}>
+          <button type="button" data-variant="help" onClick={showAnswer}>
             <Bi t={UI.showAnswer} layout="inline" />
           </button>
         </p>

@@ -96,6 +96,7 @@ export function PersonalFrame({ exercise, onComplete }: ExerciseProps<Personal>)
         <p>
           <button
             type="button"
+            data-variant="primary"
             disabled={!ready}
             onClick={() => {
               setDone(true);

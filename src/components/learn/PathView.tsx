@@ -43,11 +43,11 @@ export function PathView({ onEdit }: { onEdit: () => void }) {
 
       <p className={styles.actions}>
         {next ? (
-          <Link href={lessonHref(next)} className={styles.primary}>
+          <Link href={lessonHref(next)} data-variant="primary">
             <Bi t={{ ar: `${(started ? UI.continue : UI.start).ar}: ${next.titleAr}`, en: `${(started ? UI.continue : UI.start).en}: ${next.title}` }} />
           </Link>
         ) : null}
-        <Link href="/review">
+        <Link href="/review" data-variant="secondary">
           <Bi t={{ ar: `${UI.review.ar} (${due})`, en: `${UI.review.en} (${due})` }} />
         </Link>
       </p>

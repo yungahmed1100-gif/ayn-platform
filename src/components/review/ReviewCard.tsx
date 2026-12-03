@@ -51,7 +51,7 @@ export function ReviewCard({ question, onDone }: { question: ReviewQuestion; onD
             </p>
           ) : (
             <p>
-              <button type="button" onClick={() => setShowText(true)}>
+              <button type="button" data-variant="help" onClick={() => setShowText(true)}>
                 <Bi t={UI.showText} layout="inline" />
               </button>
             </p>
@@ -84,7 +84,7 @@ export function ReviewCard({ question, onDone }: { question: ReviewQuestion; onD
       </LiveRegion>
       {ruledOut.size > 0 && !result ? (
         <p>
-          <button type="button" onClick={() => finish("shown")}>
+          <button type="button" data-variant="help" onClick={() => finish("shown")}>
             <Bi t={UI.showAnswer} layout="inline" />
           </button>
         </p>

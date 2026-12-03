@@ -68,25 +68,25 @@ export function BuildSentence({ exercise, onComplete }: ExerciseProps<Build>) {
       <p lang="ar" className={styles.sentence} aria-label="Your sentence">
         {placed.length === 0 ? <span className="muted">…</span> : null}
         {placed.map((tile) => (
-          <button key={tile.key} type="button" onClick={() => remove(tile.key)} aria-disabled={attempts.done} aria-label={`${tile.text}: remove`}>
+          <button key={tile.key} type="button" data-variant="key" onClick={() => remove(tile.key)} aria-disabled={attempts.done} aria-label={`${tile.text}: remove`}>
             {tile.text}
           </button>
         ))}
       </p>
       <p lang="ar" className={styles.bank} aria-label="Words">
         {tiles.map((tile) => (
-          <button key={tile.key} type="button" onClick={() => place(tile)} aria-disabled={attempts.done || placedKeys.has(tile.key)}>
+          <button key={tile.key} type="button" data-variant="key" onClick={() => place(tile)} aria-disabled={attempts.done || placedKeys.has(tile.key)}>
             {tile.text}
           </button>
         ))}
       </p>
       {!attempts.done ? (
         <p className={styles.actions}>
-          <button type="button" onClick={check} disabled={placed.length === 0}>
+          <button type="button" data-variant="primary" onClick={check} disabled={placed.length === 0}>
             <Bi t={UI.check} layout="inline" />
           </button>
           {attempts.state === "retry" ? (
-            <button type="button" onClick={showAnswer}>
+            <button type="button" data-variant="help" onClick={showAnswer}>
               <Bi t={UI.showAnswer} layout="inline" />
             </button>
           ) : null}

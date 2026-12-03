@@ -47,7 +47,7 @@ export function ListenChoose({ exercise, onComplete }: ExerciseProps<ListenChoos
           </p>
         ) : (
           <p>
-            <button type="button" onClick={() => setShowText(true)}>
+            <button type="button" data-variant="help" onClick={() => setShowText(true)}>
               <Bi t={UI.showText} layout="inline" />
             </button>
           </p>
@@ -76,7 +76,7 @@ export function ListenChoose({ exercise, onComplete }: ExerciseProps<ListenChoos
       </LiveRegion>
       {attempts.state === "retry" ? (
         <p>
-          <button type="button" onClick={showAnswer}>
+          <button type="button" data-variant="help" onClick={showAnswer}>
             <Bi t={UI.showAnswer} layout="inline" />
           </button>
         </p>
