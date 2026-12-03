@@ -11,21 +11,25 @@ import styles from "./home.module.css";
 export function FirstTaste() {
   const [done, setDone] = useState(false);
   return (
-    <section className={styles.section} aria-labelledby="taste-heading">
+    <section id="try" className={`${styles.section} ${styles.reveal}`} aria-labelledby="taste-heading">
       <h2 id="taste-heading" className={styles.sectionTitle}>
         <Bi t={{ ar: "جرّب الآن", en: "Try it now" }} />
       </h2>
-      <ListenChoose
-        exercise={{
-          type: "listen-choose",
-          prompt: "What does it mean?",
-          itemId: "marhaban",
-          options: ["Hello", "Thank you", "Goodbye"],
-          answer: 0,
-          hint: "You'd say it walking into a shop.",
-        }}
-        onComplete={() => setDone(true)}
-      />
+      <div className={styles.layered}>
+        <div className={styles.layeredFront}>
+          <ListenChoose
+            exercise={{
+              type: "listen-choose",
+              prompt: "What does it mean?",
+              itemId: "marhaban",
+              options: ["Hello", "Thank you", "Goodbye"],
+              answer: 0,
+              hint: "You'd say it walking into a shop.",
+            }}
+            onComplete={() => setDone(true)}
+          />
+        </div>
+      </div>
       {done ? (
         <p>
           <Link href="/learn" className={styles.cta}>

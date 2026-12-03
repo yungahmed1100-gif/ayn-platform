@@ -1,3 +1,27 @@
+/* Sticky glass bar that floats above the page and gains a shadow once the page scrolls. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid rgba(230, 224, 207, 0.7);
+  background: rgba(250, 248, 241, 0.82);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+
+@supports (animation-timeline: scroll()) {
+  .bar {
+    animation: lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+
+@keyframes lift {
+  to {
+    box-shadow: 0 10px 30px rgba(23, 22, 19, 0.1);
+  }
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -6,7 +30,6 @@
   max-width: var(--page-max);
   margin: 0 auto;
   padding: var(--space-3) var(--gutter);
-  border-bottom: var(--hairline);
 }
 
 .brand {
@@ -15,6 +38,15 @@
   gap: var(--space-2);
   color: var(--ink-950);
   text-decoration: none;
+  transition: rotate var(--duration-slow) var(--ease-out);
+}
+
+.brand:hover > span:first-child {
+  rotate: -8deg;
+}
+
+.brand > span:first-child {
+  transition: rotate var(--duration-slow) var(--ease-out);
 }
 
 .wordmark {
@@ -24,16 +56,41 @@
 
 .nav {
   display: flex;
-  gap: var(--space-5);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .nav a {
+  position: relative;
   display: inline-block;
-  padding: var(--space-1) 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-control);
   color: var(--ink-800);
+  text-decoration: none;
+  transition: background var(--duration-normal) var(--ease-out);
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-3);
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold-500);
+  transform: scaleX(0);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.nav a:hover {
+  background: var(--paper-100);
+}
+
+.nav a:hover::after,
+.nav a[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 
 .nav a[aria-current="page"] {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import type { Variety } from "@/content/schema";
 import { AudioControls } from "@/components/arabic/AudioControls";
 import { Bi } from "@/components/ui/Bi";
@@ -30,7 +30,7 @@ export function Varieties() {
   const form = FORMS[active];
 
   return (
-    <section className={styles.section} aria-labelledby="varieties-heading">
+    <section className={`${styles.section} ${styles.reveal}`} aria-labelledby="varieties-heading">
       <h2 id="varieties-heading" className={styles.sectionTitle}>
         <Bi t={{ ar: "لغة واحدة، أصوات كثيرة", en: "One language, many voices" }} />
       </h2>
@@ -43,14 +43,30 @@ export function Varieties() {
           </label>
         ))}
       </fieldset>
-      <div aria-live="polite">
-        <p lang="ar" className={styles.varietyArabic}>
-          {form.ar}
-        </p>
-        <p lang="en" className={styles.translit}>
-          {form.translit}
-        </p>
-        {form.variety === "msa" ? <AudioControls text={form.ar} /> : null}
+      <div className={styles.varietyStack}>
+        {FORMS.map((f, i) => {
+          const d = i - active;
+          if (d === 0) return null;
+          return (
+            <div
+              key={f.variety}
+              aria-hidden="true"
+              className={styles.varietyCard}
+              style={{ "--d": d, "--abs": Math.abs(d) } as CSSProperties}
+            >
+              <span lang="ar">{f.ar}</span>
+            </div>
+          );
+        })}
+        <div key={form.variety} className={`${styles.varietyCard} ${styles.varietyFront}`} aria-live="polite">
+          <p lang="ar" className={styles.varietyArabic}>
+            {form.ar}
+          </p>
+          <p lang="en" className={styles.translit}>
+            {form.translit}
+          </p>
+          {form.variety === "msa" ? <AudioControls text={form.ar} /> : null}
+        </div>
       </div>
     </section>
   );

@@ -1,41 +1,16 @@
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding: var(--space-8) var(--gutter);
-  background: var(--ink-950);
-  color: var(--paper-50);
-}
+/* Home sections. Depth comes from overlap, stacked surfaces and soft shadows; motion is CSS only. */
 
-.heroText {
+.section {
+  position: relative;
   display: grid;
-  gap: var(--space-4);
-  max-width: 640px;
+  gap: var(--space-5);
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-section) var(--gutter) 0;
 }
 
-.heroTitle {
-  display: grid;
-  gap: var(--space-2);
-  color: var(--paper-50);
-  font-size: var(--text-display);
-  line-height: 1.35;
-}
-
-.heroEn {
-  color: var(--gold-200);
-  font-size: var(--text-h3);
-  font-weight: 400;
-}
-
-.heroLead {
-  color: rgba(250, 248, 241, 0.85);
-}
-
-.heroMark {
-  width: auto;
-  height: clamp(180px, 28vw, 360px);
+.sectionTitle {
+  font-size: var(--text-h2);
 }
 
 .cta {
@@ -43,39 +18,311 @@
   font-weight: 700;
 }
 
-.hero .cta {
-  color: var(--gold-500);
+/* Scroll reveal: progressive enhancement, content is fully visible without support. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
 }
 
-.section {
-  display: grid;
-  gap: var(--space-4);
-  max-width: 760px;
-  margin: 0 auto;
-  padding: var(--space-7) var(--gutter) 0;
+@keyframes reveal {
+  from {
+    opacity: 0.001;
+    transform: translateY(48px) scale(0.98);
+  }
 }
 
-.sectionTitle {
-  font-size: var(--text-h2);
+/* Skills: a raised strip that overlaps the bottom of the hero. */
+.skillsWrap {
+  position: relative;
+  z-index: 2;
+  max-width: 1040px;
+  margin: calc(var(--space-11) * -1) auto 0;
+  padding: 0 var(--gutter);
 }
 
 .skills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
   margin: 0;
-  padding: 0;
+  padding: var(--space-3);
   list-style: none;
-  font-size: var(--text-h3);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius-large);
+  background: rgba(255, 253, 247, 0.94);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 30px 60px rgba(23, 22, 19, 0.18);
+  backdrop-filter: blur(12px);
 }
 
+.skill {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-3);
+  border-radius: var(--radius-card);
+  font-size: var(--text-h3);
+  text-align: center;
+  animation: pop 600ms var(--ease-out) both;
+  transition:
+    translate var(--duration-normal) var(--ease-out),
+    background var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out);
+}
+
+.skill:hover {
+  translate: 0 -6px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.skillGlyph {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper-100);
+  color: var(--gold-700);
+  font-family: var(--font-latin-ui);
+  font-size: 1.25rem;
+  transition:
+    background var(--duration-normal) var(--ease-out),
+    color var(--duration-normal) var(--ease-out),
+    rotate var(--duration-slow) var(--ease-out);
+}
+
+.skill:hover .skillGlyph {
+  background: var(--gold-500);
+  color: var(--ink-950);
+  rotate: -12deg;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+}
+
+/* Word ribbon: everyday words drifting past, paused on hover. */
+.ribbon {
+  overflow: hidden;
+  margin-block-start: var(--space-8);
+  padding-block: var(--space-4);
+  border-block: var(--hairline);
+  background: var(--color-surface-soft);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.ribbonTrack {
+  display: flex;
+  gap: var(--space-7);
+  width: max-content;
+  animation: drift 70s linear infinite;
+}
+
+.ribbon:hover .ribbonTrack {
+  animation-play-state: paused;
+}
+
+.ribbonWord {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.ribbonWord [lang="ar"] {
+  font-size: var(--text-h3);
+  color: var(--ink-800);
+}
+
+.ribbonWord [lang="en"] {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+/* One letter, four shapes. */
+.shapes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.shapeControls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.shapeControls select {
+  min-height: 44px;
+  margin-block-end: var(--space-3);
+  font-size: 1.25rem;
+}
+
+.range {
+  width: 100%;
+  min-height: 44px;
+}
+
+.rangeLabel {
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+
+.stack,
+.varietyStack {
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  perspective: 900px;
+}
+
+.stackCard {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 170px;
+  height: 200px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-large);
+  background: var(--paper-100);
+  color: var(--ink-800);
+  font-size: 5.5rem;
+  line-height: 1;
+  box-shadow: 0 16px 30px rgba(23, 22, 19, 0.1);
+  opacity: calc(1 - var(--abs) * 0.28);
+  z-index: calc(10 - var(--abs));
+  transform: translateX(calc(var(--d) * -46px)) translateZ(calc(var(--abs) * -80px)) rotateY(calc(var(--d) * 14deg));
+  transition:
+    transform var(--duration-slow) var(--ease-out),
+    opacity var(--duration-slow) var(--ease-out),
+    background var(--duration-slow) var(--ease-out);
+}
+
+.stackCard[data-front="true"] {
+  border-color: var(--gold-500);
+  background: var(--color-surface);
+  color: var(--ink-950);
+  box-shadow:
+    0 0 0 4px rgba(217, 169, 40, 0.18),
+    0 26px 50px rgba(23, 22, 19, 0.18);
+}
+
+.example {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.exampleWord {
+  font-size: var(--text-arabic-lg);
+  line-height: 1.5;
+}
+
+/* Try it now: the exercise sits on a lifted card with paper layers fanned behind it. */
+.layered {
+  position: relative;
+  isolation: isolate;
+}
+
+.layered::before,
+.layered::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-large);
+}
+
+.layered::before {
+  z-index: -1;
+  background: var(--gold-200);
+  transform: translate(-14px, 14px) rotate(-1.5deg);
+}
+
+.layered::after {
+  z-index: -2;
+  background: var(--paper-200);
+  transform: translate(-28px, 28px) rotate(-3deg);
+}
+
+.layeredFront {
+  position: relative;
+  padding: var(--space-6);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Varieties: cards fanned out, the chosen one dealt to the front. */
 .radios {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-5);
   margin: 0;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.varietyStack {
+  min-height: 340px;
+  padding-block-start: var(--space-7);
+}
+
+.varietyCard {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  width: min(100%, 520px);
+  min-height: 260px;
+  padding: var(--space-5);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-large);
+  background: var(--paper-100);
+  color: var(--color-muted);
+  font-size: var(--text-arabic);
+  box-shadow: 0 14px 30px rgba(23, 22, 19, 0.08);
+  opacity: calc(1 - var(--abs, 0) * 0.2);
+  transform: translate(calc(var(--d, 0) * -22px), calc(var(--abs, 0) * -16px)) rotate(calc(var(--d, 0) * -4deg))
+    scale(calc(1 - var(--abs, 0) * 0.05));
+  transition:
+    transform var(--duration-slow) var(--ease-out),
+    opacity var(--duration-slow) var(--ease-out);
+}
+
+.varietyCard p {
+  text-align: center;
+}
+
+.varietyFront {
+  z-index: 10;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lift);
+  animation: dealIn 500ms var(--ease-out) both;
 }
 
 .varietyArabic {
@@ -85,6 +332,105 @@
 
 .translit {
   color: var(--color-accent-text);
-  font-style: italic;
   font-size: var(--text-lg);
+  font-style: italic;
+}
+
+@keyframes dealIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(-4deg) scale(0.94);
+  }
+}
+
+/* Closing call to action on ink. */
+.closing {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  max-width: 1040px;
+  margin: var(--space-section) auto 0;
+  padding: var(--space-10) var(--gutter);
+  border-radius: 28px;
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(217, 169, 40, 0.25), transparent 60%),
+    var(--ink-950);
+  color: var(--paper-50);
+}
+
+
+.closingMark {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -10%;
+  inset-inline-start: 4%;
+  opacity: 0.06;
+  animation: sway 14s ease-in-out infinite;
+}
+
+.closingTitle {
+  color: var(--paper-50);
+  font-size: var(--text-h1);
+}
+
+.closingTitle :global(.bi) {
+  align-items: center;
+}
+
+.closingTitle :global(.bi-en) {
+  color: var(--gold-200);
+}
+
+@keyframes sway {
+  50% {
+    transform: translateY(-16px) rotate(3deg);
+  }
+}
+
+@media (max-width: 860px) {
+  .skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shapes {
+    grid-template-columns: 1fr;
+  }
+
+  .example {
+    justify-items: center;
+  }
+
+  .closing {
+    margin-inline: var(--gutter);
+  }
+}
+
+@media (max-width: 480px) {
+  .skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skillsWrap {
+    margin-block-start: calc(var(--space-9) * -1);
+  }
+
+  .layered::after {
+    display: none;
+  }
+}
+
+/* Footer "Pause motion" button. */
+:global(html[data-motion="paused"]) .ribbonTrack,
+:global(html[data-motion="paused"]) .closingMark {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbonTrack,
+  .closingMark {
+    animation: none;
+  }
 }

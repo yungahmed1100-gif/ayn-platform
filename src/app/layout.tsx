@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={`${inter.variable} ${sourceSerif.variable} ${naskh.variable}`}>
+    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${inter.variable} ${sourceSerif.variable} ${naskh.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           انتقل إلى المحتوى · Skip to content

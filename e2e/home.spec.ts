@@ -23,3 +23,33 @@ test("varieties switch with native radio buttons", async ({ page }) => {
   await page.getByRole("radio", { name: /Levantine/ }).check();
   await expect(page.getByText("kīfak?")).toBeVisible();
 });
+
+test("hero letters are buttons that name the letter", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const letter = page.getByRole("button", { name: /bāʾ/ });
+  await letter.click();
+  await expect(letter).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("ب · بَاء")).toBeVisible();
+});
+
+test("the letter-shape playground follows the native select and slider", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("section", { has: page.getByRole("heading", { name: /One letter, four shapes/ }) });
+  await section.getByRole("combobox", { name: /Letter/ }).selectOption({ label: "ت · tāʾ" });
+  await expect(section.getByText("تَمْر")).toBeVisible();
+  const slider = section.getByRole("slider", { name: /Place in the word/ });
+  await slider.focus();
+  await page.keyboard.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", /End/);
+  await expect(section.getByText("بَيْت")).toBeVisible();
+});
+
+test("looping motion can be paused from the footer and stays paused", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Pause motion/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
+  await expect(page.getByRole("button", { name: /Play motion/ })).toHaveAttribute("aria-pressed", "true");
+});

@@ -1,61 +1,87 @@
 import Link from "next/link";
 import { UI } from "@/lib/uiText";
+import { ITEMS } from "@/content/items";
 import { AynMark } from "@/components/brand/AynMark";
 import { Bi } from "@/components/ui/Bi";
+import { HeroStage } from "@/components/home/HeroStage";
+import { LetterShapes } from "@/components/home/LetterShapes";
 import { FirstTaste } from "@/components/home/FirstTaste";
 import { Varieties } from "@/components/home/Varieties";
+import hero from "@/components/home/hero.module.css";
 import styles from "@/components/home/home.module.css";
 
 const SKILLS = [
-  { ar: "استمع", en: "Listen" },
-  { ar: "تكلّم", en: "Speak" },
-  { ar: "اقرأ", en: "Read" },
-  { ar: "اكتب", en: "Write" },
-  { ar: "راجِع", en: "Review" },
+  { ar: "استمع", en: "Listen", glyph: "◉" },
+  { ar: "تكلّم", en: "Speak", glyph: "◖" },
+  { ar: "اقرأ", en: "Read", glyph: "▤" },
+  { ar: "اكتب", en: "Write", glyph: "✎" },
+  { ar: "راجِع", en: "Review", glyph: "↻" },
 ] as const;
+
+/** Short everyday words that drift across the page. Decorative; the lessons teach them properly. */
+const RIBBON = ITEMS.filter((item) => item.ar.length <= 16).slice(0, 14);
 
 export default function HomePage() {
   return (
     <>
-      <section className={styles.hero} aria-labelledby="hero-heading">
-        <div className={styles.heroText}>
-          <h1 id="hero-heading" className={styles.heroTitle}>
-            <span lang="ar">العربية تفتح لك أبوابًا جديدة</span>
-            <span lang="en" className={styles.heroEn}>
-              Arabic opens new doors for you.
-            </span>
-          </h1>
-          <p lang="en" className={styles.heroLead}>
-            Short, real lessons for adult beginners.
-          </p>
-          <p>
-            <Link href="/learn" className={styles.cta}>
-              <Bi t={UI.startLearning} layout="inline" />
-            </Link>
-          </p>
-        </div>
-        <AynMark variant="gold" height={360} priority label="ع" className={styles.heroMark} />
-      </section>
+      <HeroStage>
+        <h1 id="hero-heading" className={hero.title}>
+          <span lang="ar">العربية تفتح لك أبوابًا جديدة</span>
+          <span lang="en" className={hero.titleEn}>
+            Arabic opens new doors for you.
+          </span>
+        </h1>
+        <p lang="en" className={hero.lead}>
+          Short, real lessons for adult beginners.
+        </p>
+        <p className={hero.actions}>
+          <Link href="/learn" className={hero.cta}>
+            <Bi t={UI.startLearning} layout="inline" />
+          </Link>
+          <a href="#try" className={hero.secondary}>
+            <Bi t={{ ar: "جرّب الآن", en: "Try it now" }} layout="inline" />
+          </a>
+        </p>
+      </HeroStage>
 
-      <section className={styles.section} aria-labelledby="skills-heading">
+      <section className={styles.skillsWrap} aria-labelledby="skills-heading">
         <h2 id="skills-heading" className="visually-hidden">
           How it works
         </h2>
         <ul className={styles.skills}>
-          {SKILLS.map((s) => (
-            <li key={s.en}>
+          {SKILLS.map((s, i) => (
+            <li key={s.en} className={styles.skill} style={{ animationDelay: `${200 + i * 70}ms` }}>
+              <span className={styles.skillGlyph} aria-hidden="true">
+                {s.glyph}
+              </span>
               <Bi t={s} />
             </li>
           ))}
         </ul>
       </section>
 
+      <div className={styles.ribbon} aria-hidden="true">
+        <div className={styles.ribbonTrack}>
+          {[...RIBBON, ...RIBBON].map((item, i) => (
+            <span key={`${item.id}-${i}`} className={styles.ribbonWord}>
+              <span lang="ar">{item.ar}</span>
+              <span lang="en">{item.meaning.split(" (")[0]}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <LetterShapes />
       <FirstTaste />
       <Varieties />
 
-      <section className={styles.section}>
+      <section className={`${styles.closing} ${styles.reveal}`} aria-labelledby="closing-heading">
+        <AynMark variant="ivory" height={420} className={styles.closingMark} />
+        <h2 id="closing-heading" className={styles.closingTitle}>
+          <Bi t={{ ar: "خطوتك الأولى تبدأ الآن", en: "Your first step starts now" }} />
+        </h2>
         <p>
-          <Link href="/learn" className={styles.cta}>
+          <Link href="/learn" className={hero.cta}>
             <Bi t={UI.startLearning} layout="inline" />
           </Link>
         </p>

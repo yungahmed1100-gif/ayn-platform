@@ -1,4 +1,5 @@
 import { AynMark } from "@/components/brand/AynMark";
+import { MotionToggle } from "./MotionToggle";
 import styles from "./SiteFooter.module.css";
 
 export function SiteFooter() {
@@ -9,6 +10,7 @@ export function SiteFooter() {
       <p lang="en" className={styles.en}>
         Modern Standard Arabic unless labelled. Progress is saved in this browser only.
       </p>
+      <MotionToggle />
     </footer>
   );
 }
