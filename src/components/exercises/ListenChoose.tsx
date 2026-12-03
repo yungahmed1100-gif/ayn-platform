@@ -7,11 +7,12 @@ import { UI } from "@/lib/uiText";
 import { ArabicText } from "@/components/arabic/ArabicText";
 import { AudioControls } from "@/components/arabic/AudioControls";
 import { RichText } from "@/components/arabic/RichText";
-import { Bi } from "@/components/ui/Bi";
+import { HelpButton } from "@/components/ui/HelpButton";
+import { AttemptFeedback, ShowAnswer } from "./AttemptFeedback";
 import { ExerciseShell } from "./ExerciseShell";
-import { Feedback, LiveRegion } from "./Feedback";
 import { OptionList } from "./OptionList";
 import { useAttempts } from "./useAttempts";
+import { useRuledOut } from "./useRuledOut";
 import type { ExerciseProps } from "./types";
 
 type ListenChooseEx = Extract<Exercise, { type: "listen-choose" }>;
@@ -19,17 +20,17 @@ type ListenChooseEx = Extract<Exercise, { type: "listen-choose" }>;
 export function ListenChoose({ exercise, onComplete }: ExerciseProps<ListenChooseEx>) {
   const item = getItem(exercise.itemId);
   const attempts = useAttempts();
+  const { ruledOut, ruleOut } = useRuledOut();
   const [showText, setShowText] = useState(false);
-  const [ruledOut, setRuledOut] = useState<ReadonlySet<number>>(new Set());
 
   const pick = (index: number) => {
     if (index === exercise.answer) {
       attempts.solve();
-      onComplete({ outcome: attempts.misses === 0 && !showText ? "first-try" : "with-support", itemIds: [item.id] });
+      onComplete({ outcome: showText ? "with-support" : attempts.solvedOutcome, itemIds: [item.id] });
       return;
     }
     attempts.miss();
-    setRuledOut((prev) => new Set([...prev, index]));
+    ruleOut(index);
   };
 
   const showAnswer = () => {
@@ -42,14 +43,10 @@ export function ListenChoose({ exercise, onComplete }: ExerciseProps<ListenChoos
       <AudioControls text={item.ar} />
       {!attempts.done ? (
         showText ? (
-          <p lang="ar" style={{ fontSize: "var(--text-arabic)" }}>
-            {item.ar}
-          </p>
+          <ArabicText ar={item.ar} audio={false} translitMode="hide" />
         ) : (
           <p>
-            <button type="button" data-variant="help" onClick={() => setShowText(true)}>
-              <Bi t={UI.showText} layout="inline" />
-            </button>
+            <HelpButton label={UI.showText} onClick={() => setShowText(true)} />
           </p>
         )
       ) : null}
@@ -60,27 +57,15 @@ export function ListenChoose({ exercise, onComplete }: ExerciseProps<ListenChoos
         locked={attempts.done}
         onPick={pick}
       />
-      <LiveRegion>
-        {attempts.state === "retry" ? (
-          <Feedback tone="retry">
-            <p>
-              <RichText text={exercise.hint} />
-            </p>
-          </Feedback>
-        ) : null}
-        {attempts.done ? (
-          <Feedback tone={attempts.state === "shown" ? "shown" : "success"}>
-            <ArabicText ar={item.ar} translit={item.translit} meaning={item.meaning} itemId={item.id} audio={false} />
-          </Feedback>
-        ) : null}
-      </LiveRegion>
-      {attempts.state === "retry" ? (
-        <p>
-          <button type="button" data-variant="help" onClick={showAnswer}>
-            <Bi t={UI.showAnswer} layout="inline" />
-          </button>
-        </p>
-      ) : null}
+      <AttemptFeedback
+        state={attempts.state}
+        misses={attempts.misses}
+        hint={exercise.hint}
+        answer={
+          <ArabicText ar={item.ar} translit={item.translit} meaning={item.meaning} itemId={item.id} audio={false} />
+        }
+      />
+      <ShowAnswer state={attempts.state} onClick={showAnswer} />
     </ExerciseShell>
   );
 }

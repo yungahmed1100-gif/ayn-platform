@@ -3,6 +3,11 @@
   gap: var(--space-4);
 }
 
+/* Lone buttons (Show answer, Show text) keep their own width instead of stretching. */
+.shell > button {
+  justify-self: start;
+}
+
 .prompt {
   font-size: var(--text-h3);
   font-weight: 600;
@@ -37,6 +42,15 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-inline-start: 4px solid;
+  border-radius: var(--radius-control);
+  animation: feedbackIn var(--duration-normal) var(--ease-out) both;
+}
+
+@keyframes feedbackIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .success {
@@ -46,7 +60,7 @@
 
 .retry {
   border-color: var(--gold-600);
-  background: #fbf2d6;
+  background: var(--color-retry-soft);
 }
 
 .info,
@@ -74,9 +88,29 @@
   gap: var(--space-3);
 }
 
+.matchList li {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
 .matchArabic {
   min-width: 9ch;
   font-size: 1.5rem;
+}
+
+.markRight,
+.markWrong {
+  font-weight: 700;
+}
+
+.markRight {
+  color: var(--sage-700);
+}
+
+.markWrong {
+  color: var(--error-600);
 }
 
 .sentence,
@@ -88,8 +122,11 @@
 }
 
 .sentence {
-  padding-bottom: var(--space-2);
-  border-bottom: 2px solid var(--ink-950);
+  align-items: center;
+  padding: var(--space-3);
+  border: 2px dashed var(--paper-300);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-soft);
 }
 
 .sentence button,
@@ -130,7 +167,10 @@
   width: min(100%, 320px);
   aspect-ratio: 1;
   border: 1px solid var(--color-rule);
-  background: #fff;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: inset 0 2px 6px rgba(23, 22, 19, 0.05);
+  cursor: crosshair;
   touch-action: none;
 }
 
@@ -155,8 +195,26 @@
   gap: var(--space-2);
 }
 
+.personal {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-soft);
+}
+
 .personalArabic {
   font-size: var(--text-arabic-lg);
+}
+
+.recording {
+  color: var(--error-600);
+  font-weight: 600;
+}
+
+.playback {
+  width: min(100%, 360px);
 }
 
 .scene {
@@ -170,4 +228,6 @@
 .scene li {
   display: grid;
   gap: var(--space-2);
+  padding-block-end: var(--space-3);
+  border-block-end: var(--hairline);
 }

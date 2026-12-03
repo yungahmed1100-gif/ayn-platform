@@ -8,8 +8,8 @@ import { RichText } from "@/components/arabic/RichText";
 import { ArabicText } from "@/components/arabic/ArabicText";
 import { Bi } from "@/components/ui/Bi";
 import { ArabicKeyboard } from "./ArabicKeyboard";
+import { AttemptFeedback, ShowAnswer } from "./AttemptFeedback";
 import { ExerciseShell } from "./ExerciseShell";
-import { Feedback, LiveRegion } from "./Feedback";
 import { useAttempts } from "./useAttempts";
 import type { ExerciseProps } from "./types";
 import styles from "./exercises.module.css";
@@ -24,7 +24,7 @@ export function TypeArabic({ exercise, onComplete }: ExerciseProps<TypeEx>) {
   const check = () => {
     if (answersMatch(value, [exercise.answer, ...exercise.accept])) {
       attempts.solve();
-      onComplete({ outcome: attempts.misses === 0 ? "first-try" : "with-support", itemIds: exercise.itemIds });
+      onComplete({ outcome: attempts.solvedOutcome, itemIds: exercise.itemIds });
       return;
     }
     attempts.miss();
@@ -70,28 +70,16 @@ export function TypeArabic({ exercise, onComplete }: ExerciseProps<TypeEx>) {
             <button type="submit" data-variant="primary" disabled={!value.trim()}>
               <Bi t={UI.check} layout="inline" />
             </button>
-            {attempts.state === "retry" ? (
-              <button type="button" data-variant="help" onClick={showAnswer}>
-                <Bi t={UI.showAnswer} layout="inline" />
-              </button>
-            ) : null}
+            <ShowAnswer state={attempts.state} onClick={showAnswer} />
           </p>
         ) : null}
       </form>
-      <LiveRegion>
-        {attempts.state === "retry" ? (
-          <Feedback tone="retry">
-            <p>
-              <RichText text={exercise.hint} />
-            </p>
-          </Feedback>
-        ) : null}
-        {attempts.done ? (
-          <Feedback tone={attempts.state === "shown" ? "shown" : "success"}>
-            <ArabicText ar={exercise.answer} />
-          </Feedback>
-        ) : null}
-      </LiveRegion>
+      <AttemptFeedback
+        state={attempts.state}
+        misses={attempts.misses}
+        hint={exercise.hint}
+        answer={<ArabicText ar={exercise.answer} />}
+      />
     </ExerciseShell>
   );
 }

@@ -2,32 +2,31 @@
 
 import { useState } from "react";
 import type { Exercise } from "@/content/schema";
-import { UI } from "@/lib/uiText";
 import { ArabicText } from "@/components/arabic/ArabicText";
 import { RichText } from "@/components/arabic/RichText";
-import { Bi } from "@/components/ui/Bi";
+import { AttemptFeedback, ShowAnswer } from "./AttemptFeedback";
 import { ExerciseShell } from "./ExerciseShell";
-import { Feedback, LiveRegion } from "./Feedback";
 import { OptionList } from "./OptionList";
 import { useAttempts } from "./useAttempts";
+import { useRuledOut } from "./useRuledOut";
 import type { ExerciseProps } from "./types";
 
 type Choose = Extract<Exercise, { type: "choose" }>;
 
 export function ChooseExercise({ exercise, onComplete }: ExerciseProps<Choose>) {
   const attempts = useAttempts();
+  const { ruledOut, ruleOut } = useRuledOut();
   const [picked, setPicked] = useState<number | null>(null);
-  const [ruledOut, setRuledOut] = useState<ReadonlySet<number>>(new Set());
 
   const pick = (index: number) => {
     setPicked(index);
     if (index === exercise.answer) {
       attempts.solve();
-      onComplete({ outcome: attempts.misses === 0 ? "first-try" : "with-support", itemIds: exercise.itemIds });
+      onComplete({ outcome: attempts.solvedOutcome, itemIds: exercise.itemIds });
       return;
     }
     attempts.miss();
-    setRuledOut((prev) => new Set([...prev, index]));
+    ruleOut(index);
   };
 
   const showAnswer = () => {
@@ -36,7 +35,6 @@ export function ChooseExercise({ exercise, onComplete }: ExerciseProps<Choose>) 
   };
 
   const wrong = picked !== null && picked !== exercise.answer ? exercise.options[picked] : null;
-  const correct = exercise.options[exercise.answer];
 
   return (
     <ExerciseShell prompt={<RichText text={exercise.prompt} />}>
@@ -61,30 +59,18 @@ export function ChooseExercise({ exercise, onComplete }: ExerciseProps<Choose>) 
         locked={attempts.done}
         onPick={pick}
       />
-      <LiveRegion>
-        {attempts.state === "retry" && wrong ? (
-          <Feedback tone="retry">
-            <p>
-              <RichText text={wrong.why ?? exercise.hint} />
-            </p>
-          </Feedback>
-        ) : null}
-        {attempts.state === "solved" ? <Feedback tone="success" title={attempts.misses ? UI.gotIt : UI.correct} /> : null}
-        {attempts.state === "shown" ? (
-          <Feedback tone="shown">
-            <p>
-              <RichText text={correct.label} />
-            </p>
-          </Feedback>
-        ) : null}
-      </LiveRegion>
-      {attempts.state === "retry" ? (
-        <p>
-          <button type="button" data-variant="help" onClick={showAnswer}>
-            <Bi t={UI.showAnswer} layout="inline" />
-          </button>
-        </p>
-      ) : null}
+      <AttemptFeedback
+        state={attempts.state}
+        misses={attempts.misses}
+        hint={wrong?.why ?? exercise.hint}
+        answer={
+          <p>
+            <RichText text={exercise.options[exercise.answer].label} />
+          </p>
+        }
+        answerOnSuccess={false}
+      />
+      <ShowAnswer state={attempts.state} onClick={showAnswer} />
     </ExerciseShell>
   );
 }

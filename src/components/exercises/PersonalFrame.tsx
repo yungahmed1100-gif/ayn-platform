@@ -52,15 +52,15 @@ export function PersonalFrame({ exercise, onComplete }: ExerciseProps<Personal>)
   return (
     <ExerciseShell prompt={<RichText text={exercise.prompt} />}>
       <p className={styles.field}>
-        <label htmlFor={nameId} lang="en">
-          Your name
+        <label htmlFor={nameId}>
+          <Bi t={{ ar: "اسمك", en: "Your name" }} layout="inline" />
         </label>
         <input id={nameId} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
       </p>
       {withCountry ? (
         <p className={styles.field}>
-          <label htmlFor={countryId} lang="en">
-            From
+          <label htmlFor={countryId}>
+            <Bi t={{ ar: "من أين أنت؟", en: "From" }} layout="inline" />
           </label>
           <select id={countryId} value={country} onChange={(e) => setCountry(e.target.value)}>
             <option value="">—</option>
@@ -69,22 +69,28 @@ export function PersonalFrame({ exercise, onComplete }: ExerciseProps<Personal>)
                 {c.en}
               </option>
             ))}
-            <option value={OTHER}>Other</option>
+            <option value={OTHER}>Other · أخرى</option>
           </select>
         </p>
       ) : null}
       {country === OTHER ? (
         <p className={styles.field}>
-          <label htmlFor={otherId} lang="en">
-            Place
+          <label htmlFor={otherId}>
+            <Bi t={{ ar: "المكان", en: "Place" }} layout="inline" />
           </label>
           <input id={otherId} value={other} onChange={(e) => setOther(e.target.value)} />
         </p>
       ) : null}
       {ready ? (
-        <div>
+        <div className={styles.personal}>
           <p lang="ar" className={styles.personalArabic}>
-            اِسْمِي <bdi>{name.trim()}</bdi>.{withCountry && place ? <> أَنَا مِنْ <bdi>{place}</bdi>.</> : null}
+            اِسْمِي <bdi>{name.trim()}</bdi>.
+            {withCountry && place ? (
+              <>
+                {" "}
+                أَنَا مِنْ <bdi>{place}</bdi>.
+              </>
+            ) : null}
           </p>
           <p lang="en" className="muted">
             My name is {name.trim()}.{withCountry && placeEn ? ` I'm from ${placeEn}.` : ""}
@@ -93,7 +99,7 @@ export function PersonalFrame({ exercise, onComplete }: ExerciseProps<Personal>)
         </div>
       ) : null}
       {!done ? (
-        <p>
+        <p className={styles.actions}>
           <button
             type="button"
             data-variant="primary"

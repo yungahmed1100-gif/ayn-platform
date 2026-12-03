@@ -5,6 +5,7 @@ import { UI } from "@/lib/uiText";
 import { ProfileSchema, type Profile } from "@/stores/progressModel";
 import { Bi } from "@/components/ui/Bi";
 import { QUESTIONS } from "./questions";
+import layout from "@/styles/layout.module.css";
 import styles from "./learn.module.css";
 
 interface OnboardingProps {
@@ -29,7 +30,7 @@ export function Onboarding({ initial, onDone }: OnboardingProps) {
 
   return (
     <form
-      className={styles.page}
+      className={layout.page}
       onSubmit={(event) => {
         event.preventDefault();
         if (!value) return;

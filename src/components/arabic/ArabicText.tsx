@@ -6,7 +6,7 @@ import { UI } from "@/lib/uiText";
 import { translitModeFor } from "@/stores/progressModel";
 import { useProgress } from "@/stores/progress";
 import { useReadingPrefs } from "@/stores/readingPrefs";
-import { Bi } from "@/components/ui/Bi";
+import { HelpButton } from "@/components/ui/HelpButton";
 import { AudioControls } from "./AudioControls";
 import styles from "./Arabic.module.css";
 
@@ -24,7 +24,16 @@ interface ArabicTextProps {
 }
 
 /** Script first, then pronunciation, then meaning: three separate layers. */
-export function ArabicText({ ar, translit, meaning, itemId, size = "md", audio = true, translitMode, label }: ArabicTextProps) {
+export function ArabicText({
+  ar,
+  translit,
+  meaning,
+  itemId,
+  size = "md",
+  audio = true,
+  translitMode,
+  label,
+}: ArabicTextProps) {
   const harakat = useReadingPrefs((state) => state.harakat);
   const profile = useProgress((state) => state.profile);
   const box = useProgress((state) => (itemId ? state.items[itemId]?.box : undefined));
@@ -43,11 +52,7 @@ export function ArabicText({ ar, translit, meaning, itemId, size = "md", audio =
         </p>
       ) : null}
       {translit && mode === "tap" && !revealed ? (
-        <p>
-          <button type="button" data-variant="help" onClick={() => setRevealed(true)}>
-            <Bi t={UI.showPronunciation} layout="inline" />
-          </button>
-        </p>
+        <HelpButton label={UI.showPronunciation} onClick={() => setRevealed(true)} />
       ) : null}
       {meaning ? (
         <p lang="en" className={styles.meaning}>

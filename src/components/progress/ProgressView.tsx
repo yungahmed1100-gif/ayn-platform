@@ -9,6 +9,7 @@ import { useProgress } from "@/stores/progress";
 import { useReadingPrefs } from "@/stores/readingPrefs";
 import type { Profile } from "@/stores/progressModel";
 import { Bi } from "@/components/ui/Bi";
+import layout from "@/styles/layout.module.css";
 import styles from "./progress.module.css";
 
 const SOLID_BOX = 3;
@@ -25,14 +26,14 @@ export function ProgressView() {
   const toggleHarakat = useReadingPrefs((s) => s.toggleHarakat);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  if (!hydrated) return <div className={styles.page} aria-busy="true" />;
+  if (!hydrated) return <div className={layout.page} aria-busy="true" />;
 
   const unlocked = ALL_CAPABILITIES.filter((c) => c.id in state.capabilities);
   const met = Object.keys(state.items).length;
   const solid = Object.values(state.items).filter((i) => i.box >= SOLID_BOX).length;
 
   return (
-    <div className={styles.page}>
+    <div className={layout.page}>
       <h1>
         <Bi t={{ ar: "ما تستطيع فعله", en: "What you can do" }} />
       </h1>
@@ -81,7 +82,8 @@ export function ProgressView() {
         </legend>
         <p>
           <label>
-            <input type="checkbox" checked={harakat} onChange={toggleHarakat} /> <Bi t={UI.vowelMarks} layout="inline" />
+            <input type="checkbox" checked={harakat} onChange={toggleHarakat} />{" "}
+            <Bi t={UI.vowelMarks} layout="inline" />
           </label>
         </p>
         {state.profile ? (

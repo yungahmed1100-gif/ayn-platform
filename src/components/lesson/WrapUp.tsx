@@ -4,17 +4,26 @@ import Link from "next/link";
 import { getItem } from "@/content/items";
 import { itemsToRevisit } from "@/lib/lessonResults";
 import { UI } from "@/lib/uiText";
+import { nextReviewLabel } from "@/lib/when";
 import type { ItemResult } from "@/stores/progressModel";
 import { ArabicText } from "@/components/arabic/ArabicText";
 import { AynMark } from "@/components/brand/AynMark";
 import { Bi } from "@/components/ui/Bi";
 import styles from "./lesson.module.css";
 
+export interface NextLesson {
+  title: string;
+  titleAr: string;
+  href: string;
+}
+
+/** Every item met in a lesson is first due one day later (srs box 1). */
+const TOMORROW = nextReviewLabel(null, 0, { ar: "غدًا", en: "tomorrow" });
 
 interface WrapUpProps {
   capabilityText: string;
   results: readonly ItemResult[];
-  next: { title: string; titleAr: string; href: string } | null;
+  next: NextLesson | null;
   onRestart: () => void;
 }
 
@@ -46,8 +55,8 @@ export function WrapUp({ capabilityText, results, next, onRestart }: WrapUpProps
           </ul>
         </>
       ) : null}
-      <p lang="en" className="muted">
-        Next review: tomorrow.
+      <p className="muted">
+        <Bi t={TOMORROW} />
       </p>
       <p className={styles.actions}>
         {next ? (

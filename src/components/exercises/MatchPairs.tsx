@@ -8,6 +8,7 @@ import type { Outcome } from "@/lib/srs";
 import { UI } from "@/lib/uiText";
 import { RichText } from "@/components/arabic/RichText";
 import { Bi } from "@/components/ui/Bi";
+import { HelpButton } from "@/components/ui/HelpButton";
 import { ExerciseShell } from "./ExerciseShell";
 import { Feedback, LiveRegion } from "./Feedback";
 import type { ExerciseProps } from "./types";
@@ -19,7 +20,10 @@ type Match = Extract<Exercise, { type: "match" }>;
 export function MatchPairs({ exercise, onComplete }: ExerciseProps<Match>) {
   const baseId = useId();
   const items = useMemo(() => exercise.itemIds.map(getItem), [exercise.itemIds]);
-  const meanings = useMemo(() => stableShuffle(items, exercise.itemIds.join("|"), (i) => i.id), [items, exercise.itemIds]);
+  const meanings = useMemo(
+    () => stableShuffle(items, exercise.itemIds.join("|"), (i) => i.id),
+    [items, exercise.itemIds],
+  );
   const [choices, setChoices] = useState<Readonly<Record<string, string>>>({});
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
   const [missed, setMissed] = useState<ReadonlySet<string>>(new Set());
@@ -28,9 +32,16 @@ export function MatchPairs({ exercise, onComplete }: ExerciseProps<Match>) {
 
   const finish = (nextMissed: ReadonlySet<string>, shown: boolean) => {
     const perItem: Record<string, Outcome> = Object.fromEntries(
-      items.map((i) => [i.id, shown && !locked.has(i.id) ? "shown" : nextMissed.has(i.id) ? "with-support" : "first-try"]),
+      items.map((i) => [
+        i.id,
+        shown && !locked.has(i.id) ? "shown" : nextMissed.has(i.id) ? "with-support" : "first-try",
+      ]),
     );
-    onComplete({ outcome: shown ? "shown" : nextMissed.size ? "with-support" : "first-try", itemIds: exercise.itemIds, perItem });
+    onComplete({
+      outcome: shown ? "shown" : nextMissed.size ? "with-support" : "first-try",
+      itemIds: exercise.itemIds,
+      perItem,
+    });
   };
 
   const check = () => {
@@ -67,35 +78,51 @@ export function MatchPairs({ exercise, onComplete }: ExerciseProps<Match>) {
                 disabled={done}
                 onChange={(e) => setChoices((prev) => ({ ...prev, [item.id]: e.target.value }))}
               >
-                <option value="">— {UI.meaning.ar} · {UI.meaning.en} —</option>
+                <option value="">
+                  — {UI.meaning.ar} · {UI.meaning.en} —
+                </option>
                 {meanings.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.meaning}
                   </option>
                 ))}
               </select>
-              {done ? <span aria-label="correct"> ✓</span> : checked && missed.has(item.id) ? <span aria-label="try again"> ✗</span> : null}
+              {done ? (
+                <span className={styles.markRight} aria-label="correct">
+                  ✓
+                </span>
+              ) : checked && missed.has(item.id) ? (
+                <span className={styles.markWrong} aria-label="try again">
+                  ✗
+                </span>
+              ) : null}
             </li>
           );
         })}
       </ul>
       {!complete ? (
         <p className={styles.actions}>
-          <button type="button" data-variant="primary" onClick={check} disabled={items.some((i) => !locked.has(i.id) && !choices[i.id])}>
+          <button
+            type="button"
+            data-variant="primary"
+            onClick={check}
+            disabled={items.some((i) => !locked.has(i.id) && !choices[i.id])}
+          >
             <Bi t={UI.check} layout="inline" />
           </button>
-          {missed.size > 0 ? (
-            <button type="button" data-variant="help" onClick={showAnswers}>
-              <Bi t={UI.showAnswer} layout="inline" />
-            </button>
-          ) : null}
+          {missed.size > 0 ? <HelpButton label={UI.showAnswer} onClick={showAnswers} /> : null}
         </p>
       ) : null}
       <LiveRegion>
         {checked && !complete ? (
           <Feedback tone="retry">
-            <p lang="en">
-              {locked.size} of {items.length} right. Fix the ones marked ✗.
+            <p>
+              <Bi
+                t={{
+                  ar: `${locked.size} من ${items.length} صحيحة. صحّح ما عليه ✗.`,
+                  en: `${locked.size} of ${items.length} right. Fix the ones marked ✗.`,
+                }}
+              />
             </p>
           </Feedback>
         ) : null}

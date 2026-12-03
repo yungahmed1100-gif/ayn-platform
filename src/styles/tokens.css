@@ -25,6 +25,18 @@
   --sky-700: #3f5f69;
   --paper-200: #e6e0cf;
 
+  /* Tints and shades for interactive surfaces (button faces, borders, hovers) */
+  --paper-300: #cfc6ad;
+  --gold-50: #fff8e6;
+  --gold-450: #e5b73a;
+  --sky-200: #d0dfe2;
+  --sky-300: #9fb8bf;
+  --sage-200: #d5dfce;
+  --sage-300: #a9b9a3;
+  --error-300: #d9a59e;
+  --error-700: #8f3f37;
+  --error-800: #7a332c;
+
   /* Semantic roles */
   --color-bg: var(--paper-50);
   --color-surface: #fffdf7;
@@ -41,6 +53,7 @@
   --color-info-soft: #e1eaec;
   --color-error: var(--error-600);
   --color-error-soft: #f4e2dd;
+  --color-retry-soft: #fbf2d6;
   --color-selected: var(--gold-200);
 
   /* Typography */

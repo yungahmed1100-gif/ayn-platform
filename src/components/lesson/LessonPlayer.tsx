@@ -16,13 +16,14 @@ import { LetterForms } from "./LetterForms";
 import { NoticeStep } from "./NoticeStep";
 import { OutcomeIntro } from "./OutcomeIntro";
 import { TutorSlot } from "./TutorSlot";
-import { WrapUp } from "./WrapUp";
+import { WrapUp, type NextLesson } from "./WrapUp";
+import layout from "@/styles/layout.module.css";
 import styles from "./lesson.module.css";
 
 interface LessonPlayerProps {
   lesson: Lesson;
   capabilityText: string;
-  next: { title: string; titleAr: string; href: string } | null;
+  next: NextLesson | null;
 }
 
 type Phase = { kind: "intro" } | { kind: "step"; index: number } | { kind: "wrap" };
@@ -41,20 +42,23 @@ export function LessonPlayer({ lesson, capabilityText, next }: LessonPlayerProps
   const step = phase.kind === "step" ? lesson.steps[phase.index] : null;
   const stepDone = step !== null && (isReadingStep(step) || results[index] !== null);
 
+  const completed = useMemo(() => results.filter((r): r is ExerciseResult => r !== null), [results]);
+  const itemResults = useMemo(() => toItemResults(lesson, completed), [lesson, completed]);
+
   const toTop = () =>
     window.requestAnimationFrame(() => {
       top.current?.focus({ preventScroll: true });
       window.scrollTo({ top: 0 });
     });
 
-  const record = (at: number) => (result: ExerciseResult) => setResults((prev) => prev.map((r, i) => (i === at ? result : r)));
+  const record = (at: number) => (result: ExerciseResult) =>
+    setResults((prev) => prev.map((r, i) => (i === at ? result : r)));
 
   const goNext = () => {
     if (phase.kind === "intro") setPhase({ kind: "step", index: 0 });
     else if (phase.kind === "step" && phase.index < total - 1) setPhase({ kind: "step", index: phase.index + 1 });
     else if (phase.kind === "step") {
-      const done = results.filter((r): r is ExerciseResult => r !== null);
-      finishLesson(`${lesson.unitSlug}/${lesson.slug}`, lesson.capabilityId, toItemResults(lesson, done), Date.now());
+      finishLesson(`${lesson.unitSlug}/${lesson.slug}`, lesson.capabilityId, itemResults, Date.now());
       setPhase({ kind: "wrap" });
     }
     toTop();
@@ -66,7 +70,6 @@ export function LessonPlayer({ lesson, capabilityText, next }: LessonPlayerProps
     toTop();
   };
 
-  const itemResults = useMemo(() => toItemResults(lesson, results.filter((r): r is ExerciseResult => r !== null)), [lesson, results]);
   const stage = step ? stageOf(step) : null;
 
   return (
@@ -89,24 +92,31 @@ export function LessonPlayer({ lesson, capabilityText, next }: LessonPlayerProps
         <progress id="lesson-progress" max={total} value={index} />
       </p>
 
-      <div ref={top} tabIndex={-1} className={styles.stage}>
+      <div ref={top} tabIndex={-1} className={`${layout.card} ${styles.stage}`}>
         {phase.kind === "intro" ? <OutcomeIntro lesson={lesson} /> : null}
         {step && phase.kind === "step" ? (
-          <div key={phase.index}>
+          <div key={phase.index} className={styles.step}>
             {step.kind === "notice" ? <NoticeStep step={step} onComplete={record(phase.index)} /> : null}
             {step.kind === "clarify" ? <ClarifyStep step={step} /> : null}
             {step.kind === "letters" ? <LetterForms title={step.title} letters={step.letters} /> : null}
-            {step.kind === "exercise" ? <ExerciseRenderer exercise={step.exercise} onComplete={record(phase.index)} /> : null}
+            {step.kind === "exercise" ? (
+              <ExerciseRenderer exercise={step.exercise} onComplete={record(phase.index)} />
+            ) : null}
             {step.kind === "roleplay" ? <RolePlay roleplay={step.roleplay} onComplete={record(phase.index)} /> : null}
           </div>
         ) : null}
-        {phase.kind === "wrap" ? <WrapUp capabilityText={capabilityText} results={itemResults} next={next} onRestart={restart} /> : null}
+        {phase.kind === "wrap" ? (
+          <WrapUp capabilityText={capabilityText} results={itemResults} next={next} onRestart={restart} />
+        ) : null}
       </div>
 
       {phase.kind !== "wrap" ? (
-        <p className={styles.footer}>
+        <p className={layout.stickyBar}>
           <button type="button" data-variant="primary" onClick={goNext} disabled={phase.kind === "step" && !stepDone}>
-            <Bi t={phase.kind === "intro" ? UI.start : index === total - 1 ? UI.finishLesson : UI.continue} layout="inline" />
+            <Bi
+              t={phase.kind === "intro" ? UI.start : index === total - 1 ? UI.finishLesson : UI.continue}
+              layout="inline"
+            />
           </button>
         </p>
       ) : null}

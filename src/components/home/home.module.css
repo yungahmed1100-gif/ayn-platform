@@ -350,12 +350,9 @@
   margin: var(--space-section) auto 0;
   padding: var(--space-10) var(--gutter);
   border-radius: 28px;
-  background:
-    radial-gradient(80% 120% at 50% 0%, rgba(217, 169, 40, 0.25), transparent 60%),
-    var(--ink-950);
+  background: radial-gradient(80% 120% at 50% 0%, rgba(217, 169, 40, 0.25), transparent 60%), var(--ink-950);
   color: var(--paper-50);
 }
-
 
 .closingMark {
   position: absolute;

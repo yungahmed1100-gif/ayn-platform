@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ITEMS, findItem } from "@/content/items";
 import { buildQuestion, type ReviewQuestion } from "@/lib/review";
-import { DAY_MS, dueItemIds, nextDueAt, type Outcome } from "@/lib/srs";
+import { dueItemIds, nextDueAt, type Outcome } from "@/lib/srs";
+import { nextReviewLabel } from "@/lib/when";
 import { useNow } from "@/hooks/useNow";
 import { useProgressHydrated } from "@/hooks/useProgressHydration";
 import { useProgress } from "@/stores/progress";
 import type { ItemResult } from "@/stores/progressModel";
 import { Bi } from "@/components/ui/Bi";
 import { UI } from "@/lib/uiText";
+import layout from "@/styles/layout.module.css";
 import { ReviewCard } from "./ReviewCard";
 import styles from "./review.module.css";
 
@@ -22,12 +24,9 @@ interface Session {
   counts: boolean;
 }
 
-function describeWhen(dueAt: number, now: number): string {
-  const days = Math.ceil((dueAt - now) / DAY_MS);
-  if (days <= 0) return "now";
-  if (days === 1) return "tomorrow";
-  return `in ${days} days`;
-}
+const AFTER_NEXT_LESSON = { ar: "بعد درسك القادم", en: "after your next lesson" };
+const SOON = { ar: "قريبًا", en: "soon" };
+const EXTRA_PRACTICE = { ar: "التدريب الإضافي لا يغيّر جدولك.", en: "Extra practice doesn't change your schedule." };
 
 export function ReviewSession() {
   const hydrated = useProgressHydrated();
@@ -79,12 +78,12 @@ export function ReviewSession() {
     setFinished(true);
   };
 
-  if (!hydrated || now === null) return <div className={styles.page} aria-busy="true" />;
+  if (!hydrated || now === null) return <div className={layout.page} aria-busy="true" />;
 
   if (session && !finished) {
     const question = session.questions[index];
     return (
-      <div className={styles.page}>
+      <div className={layout.page}>
         <p className={styles.head}>
           <label htmlFor="review-progress" lang="en">
             {index + 1}/{session.questions.length}
@@ -94,8 +93,10 @@ export function ReviewSession() {
             <Bi t={UI.stopForNow} layout="inline" />
           </button>
         </p>
-        <ReviewCard key={`${question.item.id}-${index}`} question={question} onDone={onDone} />
-        <p className={styles.footer}>
+        <div key={`${question.item.id}-${index}`} className={`${layout.card} ${styles.card}`}>
+          <ReviewCard question={question} onDone={onDone} />
+        </div>
+        <p className={layout.stickyBar}>
           <button type="button" data-variant="primary" onClick={advance} disabled={!answered}>
             <Bi t={index < session.questions.length - 1 ? UI.next : UI.finish} layout="inline" />
           </button>
@@ -108,12 +109,12 @@ export function ReviewSession() {
     const remembered = results.filter((r) => r.outcome === "first-try").length;
     const upcoming = nextDueAt(useProgress.getState().items);
     return (
-      <div className={styles.page}>
+      <div className={layout.page}>
         <h1>
           <Bi t={{ ar: "انتهت المراجعة", en: `${remembered}/${results.length} recalled without help` }} />
         </h1>
-        <p lang="en" className="muted">
-          {session.counts ? `Next review: ${upcoming ? describeWhen(upcoming, now) : "after your next lesson"}.` : "Extra practice doesn't change your schedule."}
+        <p className="muted">
+          <Bi t={session.counts ? nextReviewLabel(upcoming, now, AFTER_NEXT_LESSON) : EXTRA_PRACTICE} />
         </p>
         <p>
           <Link href="/learn" data-variant="secondary">
@@ -126,12 +127,17 @@ export function ReviewSession() {
 
   if (learned.length === 0) {
     return (
-      <div className={styles.page}>
+      <div className={layout.page}>
         <h1>
           <Bi t={{ ar: "لا شيء للمراجعة بعد", en: "Nothing to review yet" }} />
         </h1>
-        <p lang="en" className="muted">
-          Phrases from your lessons come back here, spaced over days.
+        <p className="muted">
+          <Bi
+            t={{
+              ar: "عبارات دروسك تعود هنا على مدى أيام.",
+              en: "Phrases from your lessons come back here, spaced over days.",
+            }}
+          />
         </p>
         <p>
           <Link href="/learn" data-variant="primary">
@@ -144,11 +150,16 @@ export function ReviewSession() {
 
   const upcoming = nextDueAt(items);
   return (
-    <div className={styles.page}>
+    <div className={layout.page}>
       {due.length > 0 ? (
         <>
           <h1>
-            <Bi t={{ ar: `${due.length} للمراجعة`, en: `${due.length} ${due.length === 1 ? "phrase is" : "phrases are"} ready` }} />
+            <Bi
+              t={{
+                ar: `${due.length} للمراجعة`,
+                en: `${due.length} ${due.length === 1 ? "phrase is" : "phrases are"} ready`,
+              }}
+            />
           </h1>
           <p>
             <button type="button" data-variant="primary" onClick={() => start(due, true)}>
@@ -161,8 +172,8 @@ export function ReviewSession() {
           <h1>
             <Bi t={{ ar: "لا شيء مستحق الآن", en: "You're all caught up" }} />
           </h1>
-          <p lang="en" className="muted">
-            Next review: {upcoming ? describeWhen(upcoming, now) : "soon"}.
+          <p className="muted">
+            <Bi t={nextReviewLabel(upcoming, now, SOON)} />
           </p>
           <p>
             <button type="button" onClick={() => start([...learned].reverse(), false)}>

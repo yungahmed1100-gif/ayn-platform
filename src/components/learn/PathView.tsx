@@ -9,6 +9,7 @@ import { useNow } from "@/hooks/useNow";
 import { useProgress } from "@/stores/progress";
 import { Bi } from "@/components/ui/Bi";
 import { lessonKey, nextUp } from "./pathModel";
+import layout from "@/styles/layout.module.css";
 import styles from "./learn.module.css";
 
 const WELCOME_BACK_AFTER_MS = 3 * DAY_MS;
@@ -31,7 +32,7 @@ export function PathView({ onEdit }: { onEdit: () => void }) {
   const started = Object.keys(lessons).length > 0;
 
   return (
-    <div className={styles.page}>
+    <div className={layout.page}>
       <h1 className={styles.question}>
         <Bi t={started ? { ar: "أهلًا بعودتك", en: "Welcome back" } : { ar: "مسارك جاهز", en: "Your path is ready" }} />
       </h1>
@@ -44,7 +45,12 @@ export function PathView({ onEdit }: { onEdit: () => void }) {
       <p className={styles.actions}>
         {next ? (
           <Link href={lessonHref(next)} data-variant="primary">
-            <Bi t={{ ar: `${(started ? UI.continue : UI.start).ar}: ${next.titleAr}`, en: `${(started ? UI.continue : UI.start).en}: ${next.title}` }} />
+            <Bi
+              t={{
+                ar: `${(started ? UI.continue : UI.start).ar}: ${next.titleAr}`,
+                en: `${(started ? UI.continue : UI.start).en}: ${next.title}`,
+              }}
+            />
           </Link>
         ) : null}
         <Link href="/review" data-variant="secondary">
@@ -54,7 +60,7 @@ export function PathView({ onEdit }: { onEdit: () => void }) {
 
       <ol className={styles.units}>
         {UNITS.map((unit) => (
-          <li key={unit.slug}>
+          <li key={unit.slug} className={unit.available ? undefined : styles.soon}>
             <h2 className={unit.available ? undefined : "muted"}>
               <Bi t={{ ar: unit.titleAr, en: `${unit.level} · ${unit.title}${unit.available ? "" : " · soon"}` }} />
             </h2>

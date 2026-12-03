@@ -5,9 +5,11 @@ import type { Roleplay } from "@/content/schema";
 import { UI } from "@/lib/uiText";
 import { ArabicText } from "@/components/arabic/ArabicText";
 import { RichText } from "@/components/arabic/RichText";
-import { Bi } from "@/components/ui/Bi";
+import { HelpButton } from "@/components/ui/HelpButton";
+import { ExerciseShell } from "./ExerciseShell";
 import { Feedback, LiveRegion } from "./Feedback";
 import { OptionList } from "./OptionList";
+import { useRuledOut } from "./useRuledOut";
 import type { ExerciseResult } from "./types";
 import styles from "./exercises.module.css";
 
@@ -20,7 +22,7 @@ interface RolePlayProps {
 export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
   const [turn, setTurn] = useState(0);
   const [log, setLog] = useState<readonly number[]>([]);
-  const [ruledOut, setRuledOut] = useState<ReadonlySet<number>>(new Set());
+  const { ruledOut, ruleOut, clear } = useRuledOut();
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [showMeanings, setShowMeanings] = useState(false);
   const [misses, setMisses] = useState(0);
@@ -33,11 +35,11 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
     setFeedback({ ok: choice.ok, text: choice.feedback });
     if (!choice.ok) {
       setMisses((m) => m + 1);
-      setRuledOut((prev) => new Set([...prev, index]));
+      ruleOut(index);
       return;
     }
     setLog((prev) => [...prev, index]);
-    setRuledOut(new Set());
+    clear();
     setTurn(turn + 1);
     if (turn + 1 >= roleplay.turns.length) {
       onComplete({ outcome: misses === 0 && !showMeanings ? "first-try" : "with-support", itemIds: roleplay.itemIds });
@@ -45,15 +47,22 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
   };
 
   return (
-    <section className={styles.shell}>
-      <h2 className={styles.prompt}>
-        <RichText text={roleplay.scene} />
-      </h2>
+    <ExerciseShell prompt={<RichText text={roleplay.scene} />}>
       <ol className={styles.scene}>
         {log.map((choice, t) => (
           <li key={t}>
-            <ArabicText label={roleplay.turns[t].speaker} ar={roleplay.turns[t].partner.ar} audio={false} translitMode="hide" />
-            <ArabicText label={`${UI.you.ar} · ${UI.you.en}`} ar={roleplay.turns[t].choices[choice].line.ar} audio={false} translitMode="hide" />
+            <ArabicText
+              label={roleplay.turns[t].speaker}
+              ar={roleplay.turns[t].partner.ar}
+              audio={false}
+              translitMode="hide"
+            />
+            <ArabicText
+              label={`${UI.you.ar} · ${UI.you.en}`}
+              ar={roleplay.turns[t].choices[choice].line.ar}
+              audio={false}
+              translitMode="hide"
+            />
           </li>
         ))}
         {!finished ? (
@@ -70,7 +79,7 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
       {!finished ? (
         <>
           <OptionList
-            label="Your reply"
+            label="Your reply · ردّك"
             options={current.choices.map((c) => ({
               key: c.line.ar,
               label: c.line.ar,
@@ -82,13 +91,7 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
             locked={false}
             onPick={choose}
           />
-          {!showMeanings ? (
-            <p>
-              <button type="button" data-variant="help" onClick={() => setShowMeanings(true)}>
-                <Bi t={UI.stuck} layout="inline" />
-              </button>
-            </p>
-          ) : null}
+          {!showMeanings ? <HelpButton label={UI.stuck} onClick={() => setShowMeanings(true)} /> : null}
         </>
       ) : null}
       <LiveRegion>
@@ -101,6 +104,6 @@ export function RolePlay({ roleplay, onComplete }: RolePlayProps) {
         ) : null}
         {finished ? <Feedback tone="success" title={UI.gotIt} /> : null}
       </LiveRegion>
-    </section>
+    </ExerciseShell>
   );
 }

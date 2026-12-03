@@ -15,6 +15,12 @@ import styles from "./exercises.module.css";
 
 type Speak = Extract<Exercise, { type: "speak" }>;
 
+const MIC_OFF = { ar: "الميكروفون مغلق. قلها بصوت عالٍ.", en: "Mic is off. Say it aloud instead." };
+const NO_RECORDING = {
+  ar: "التسجيل غير متاح هنا. قلها بصوت عالٍ.",
+  en: "Recording isn't available here. Say it aloud instead.",
+};
+
 /** Hear, record, compare, self-rate. Never auto-graded (agent.md §4.3). */
 export function SpeakAloud({ exercise, onComplete }: ExerciseProps<Speak>) {
   const item = getItem(exercise.itemId);
@@ -40,25 +46,32 @@ export function SpeakAloud({ exercise, onComplete }: ExerciseProps<Speak>) {
               ■ <Bi t={UI.stop} layout="inline" />
             </button>
           ) : (
-            <button type="button" data-variant="audio" onClick={() => void recorder.start()} disabled={recorder.state === "requesting" || rating !== null}>
+            <button
+              type="button"
+              data-variant="audio"
+              onClick={() => void recorder.start()}
+              disabled={recorder.state === "requesting" || rating !== null}
+            >
               ● <Bi t={recorder.state === "recorded" ? UI.recordAgain : UI.record} layout="inline" />
             </button>
           )}
           {recorder.state === "recording" ? (
-            <span role="status" lang="en">
-              Recording…
+            <span role="status" className={styles.recording}>
+              <Bi t={{ ar: "جارٍ التسجيل…", en: "Recording…" }} layout="inline" />
             </span>
           ) : null}
         </p>
       ) : (
-        <p lang="en" className="muted">
-          {recorder.state === "denied" ? "Mic is off." : "Recording isn't available here."} Say it aloud instead.
+        <p className="muted">
+          <Bi t={recorder.state === "denied" ? MIC_OFF : NO_RECORDING} />
         </p>
       )}
-      {recorder.url ? <audio controls src={recorder.url} /> : null}
+      {recorder.url ? <audio className={styles.playback} controls src={recorder.url} /> : null}
       {rating === null ? (
         <fieldset className={styles.fieldset}>
-          <legend lang="en">How did it sound? (Your call, not a score.)</legend>
+          <legend>
+            <Bi t={{ ar: "كيف بدا نطقك؟ قرارك أنت، لا درجة.", en: "How did it sound? (Your call, not a score.)" }} />
+          </legend>
           <p className={styles.actions}>
             <button type="button" onClick={() => rate("close")}>
               <Bi t={UI.close} layout="inline" />
@@ -73,7 +86,9 @@ export function SpeakAloud({ exercise, onComplete }: ExerciseProps<Speak>) {
         {rating === "close" ? <Feedback tone="success" title={UI.gotIt} /> : null}
         {rating === "practise" ? (
           <Feedback tone="info">
-            <p lang="en">It will come back soon.</p>
+            <p>
+              <Bi t={{ ar: "ستعود إليك قريبًا.", en: "It will come back soon." }} />
+            </p>
           </Feedback>
         ) : null}
       </LiveRegion>

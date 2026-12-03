@@ -5,7 +5,7 @@ import { useProgressHydrated } from "@/hooks/useProgressHydration";
 import { useProgress } from "@/stores/progress";
 import { Onboarding } from "./Onboarding";
 import { PathView } from "./PathView";
-import styles from "./learn.module.css";
+import layout from "@/styles/layout.module.css";
 
 export function LearnHome() {
   const hydrated = useProgressHydrated();
@@ -14,7 +14,7 @@ export function LearnHome() {
   const [editing, setEditing] = useState(false);
 
   if (!hydrated) {
-    return <div className={styles.page} aria-busy="true" />;
+    return <div className={layout.page} aria-busy="true" />;
   }
 
   if (!profile || editing) {

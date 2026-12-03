@@ -80,7 +80,9 @@ export function TraceLetter({ exercise, onComplete }: ExerciseProps<Trace>) {
       <LiveRegion>
         {done ? (
           <Feedback tone="success" title={UI.gotIt}>
-            <p lang="en">Compare the shape and the dots with the guide.</p>
+            <p>
+              <Bi t={{ ar: "قارن الشكل والنقاط بالنموذج.", en: "Compare the shape and the dots with the guide." }} />
+            </p>
           </Feedback>
         ) : null}
       </LiveRegion>

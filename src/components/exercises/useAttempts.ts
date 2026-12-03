@@ -19,13 +19,10 @@ export function useAttempts() {
   }, []);
   const solve = useCallback(() => setState("solved"), []);
   const reveal = useCallback(() => setState("shown"), []);
-  const reset = useCallback(() => {
-    setMisses(0);
-    setState("idle");
-  }, []);
 
   const done = state === "solved" || state === "shown";
-  const outcome: Outcome = state === "shown" ? "shown" : misses === 0 ? "first-try" : "with-support";
+  /** What a correct answer right now is worth: first try, or after support. */
+  const solvedOutcome: Outcome = misses === 0 ? "first-try" : "with-support";
 
-  return { misses, state, done, outcome, miss, solve, reveal, reset };
+  return { misses, state, done, solvedOutcome, miss, solve, reveal };
 }
