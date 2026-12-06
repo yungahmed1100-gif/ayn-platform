@@ -11,7 +11,7 @@ import styles from "./home.module.css";
 export function FirstTaste() {
   const [done, setDone] = useState(false);
   return (
-    <section id="try" className={`${styles.section} ${styles.reveal}`} aria-labelledby="taste-heading">
+    <section id="try" className={`${styles.section} ${styles.reveal} ${styles.clipX}`} aria-labelledby="taste-heading">
       <h2 id="taste-heading" className={styles.sectionTitle}>
         <Bi t={{ ar: "جرّب الآن", en: "Try it now" }} />
       </h2>

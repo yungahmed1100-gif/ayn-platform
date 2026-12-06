@@ -4,7 +4,9 @@ import { useSyncExternalStore } from "react";
 import { Bi } from "./Bi";
 
 const KEY = "ayn-motion";
-const EVENT = "ayn-motion-change";
+/** Fired on window whenever the footer toggle changes; listeners read isMotionPaused(). */
+export const MOTION_EVENT = "ayn-motion-change";
+const EVENT = MOTION_EVENT;
 
 function apply(paused: boolean) {
   document.documentElement.dataset.motion = paused ? "paused" : "on";
@@ -22,7 +24,8 @@ const subscribe = (listener: () => void) => {
   window.addEventListener(EVENT, listener);
   return () => window.removeEventListener(EVENT, listener);
 };
-const isPaused = () => document.documentElement.dataset.motion === "paused";
+export const isMotionPaused = () => document.documentElement.dataset.motion === "paused";
+const isPaused = isMotionPaused;
 
 /** Native button that pauses every looping animation on the site (WCAG 2.2.2). */
 export function MotionToggle({ className }: { className?: string }) {

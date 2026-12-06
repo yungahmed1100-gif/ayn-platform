@@ -13,12 +13,15 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "brand:assets": "tsx scripts/logo.ts",
-    "verify": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run e2e"
+    "verify": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run e2e",
+    "map:build": "tsx scripts/map.ts",
+    "map:photos": "tsx scripts/photos.ts"
   },
   "dependencies": {
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "^0.187.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
@@ -28,17 +31,25 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "d3-geo": "^3.1.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "jsdom": "^29.1.1",
     "sharp": "^0.35.6",
+    "topojson-client": "^3.1.0",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
   }
 }

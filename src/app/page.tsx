@@ -6,16 +6,19 @@ import { Bi } from "@/components/ui/Bi";
 import { HeroStage } from "@/components/home/HeroStage";
 import { LetterShapes } from "@/components/home/LetterShapes";
 import { FirstTaste } from "@/components/home/FirstTaste";
-import { Varieties } from "@/components/home/Varieties";
+import { StoryMap } from "@/components/home/storymap/StoryMap";
+import { Mission } from "@/components/home/Mission";
+import { OmanCulture } from "@/components/home/OmanCulture";
+import { SkillIcon } from "@/components/home/SkillIcon";
 import hero from "@/components/home/hero.module.css";
 import styles from "@/components/home/home.module.css";
 
 const SKILLS = [
-  { ar: "استمع", en: "Listen", glyph: "◉" },
-  { ar: "تكلّم", en: "Speak", glyph: "◖" },
-  { ar: "اقرأ", en: "Read", glyph: "▤" },
-  { ar: "اكتب", en: "Write", glyph: "✎" },
-  { ar: "راجِع", en: "Review", glyph: "↻" },
+  { ar: "استمع", en: "Listen", icon: "listen" },
+  { ar: "تكلّم", en: "Speak", icon: "speak" },
+  { ar: "اقرأ", en: "Read", icon: "read" },
+  { ar: "اكتب", en: "Write", icon: "write" },
+  { ar: "راجِع", en: "Review", icon: "review" },
 ] as const;
 
 /** Short everyday words that drift across the page. Decorative; the lessons teach them properly. */
@@ -32,7 +35,7 @@ export default function HomePage() {
           </span>
         </h1>
         <p lang="en" className={hero.lead}>
-          Short, real lessons for adult beginners.
+          Arabic and the culture of Oman, in short, real lessons for adults.
         </p>
         <p className={hero.actions}>
           <Link href="/learn" className={hero.cta}>
@@ -52,7 +55,7 @@ export default function HomePage() {
           {SKILLS.map((s, i) => (
             <li key={s.en} className={styles.skill} style={{ animationDelay: `${200 + i * 70}ms` }}>
               <span className={styles.skillGlyph} aria-hidden="true">
-                {s.glyph}
+                <SkillIcon name={s.icon} />
               </span>
               <Bi t={s} />
             </li>
@@ -71,9 +74,11 @@ export default function HomePage() {
         </div>
       </div>
 
+      <Mission />
+      <OmanCulture />
+      <StoryMap />
       <LetterShapes />
       <FirstTaste />
-      <Varieties />
 
       <section className={`${styles.closing} ${styles.reveal}`} aria-labelledby="closing-heading">
         <AynMark variant="ivory" height={420} className={styles.closingMark} />

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useSpeech } from "@/lib/audio/useSpeech";
 import { AynMark } from "@/components/brand/AynMark";
+import { ArabicParticles } from "./ArabicParticles";
+import { PARTICLE_WORDS } from "./particles/words";
 import styles from "./hero.module.css";
 
 interface Letter {
@@ -53,20 +55,36 @@ function useParallax(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
-/** The layered hero: glow, watermark, gold mark and tappable letters, each at its own depth. */
+/**
+ * The layered hero: glow, watermark, three.js particle words, gold mark and tappable letters,
+ * each at its own depth. Tapping a letter makes the particles spell it; tapping again lets go.
+ */
 export function HeroStage({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<Letter | null>(null);
+  const [wordIndex, setWordIndex] = useState(0);
+  const [sceneReady, setSceneReady] = useState(false);
   const { speak } = useSpeech();
   useParallax(ref);
+  const word = PARTICLE_WORDS[wordIndex];
 
   const pick = (letter: Letter) => {
+    if (picked?.ch === letter.ch) {
+      setPicked(null);
+      return;
+    }
     setPicked(letter);
     void speak(letter.name);
   };
 
   return (
-    <section ref={ref} className={styles.hero} aria-labelledby="hero-heading">
+    <section
+      ref={ref}
+      className={styles.hero}
+      data-scene={sceneReady ? "ready" : undefined}
+      aria-labelledby="hero-heading"
+    >
       <div className={`${styles.layer} ${styles.glow}`} style={{ "--depth": -8 } as CSSProperties} aria-hidden="true" />
       <div
         className={`${styles.layer} ${styles.watermark}`}
@@ -75,10 +93,17 @@ export function HeroStage({ children }: { children: ReactNode }) {
       >
         <AynMark variant="ivory" height={720} />
       </div>
+      <ArabicParticles
+        heroRef={ref}
+        stageRef={stageRef}
+        focusText={picked?.ch ?? null}
+        onWord={setWordIndex}
+        onReady={() => setSceneReady(true)}
+      />
 
       <div className={styles.text}>{children}</div>
 
-      <div className={styles.stage}>
+      <div ref={stageRef} className={styles.stage}>
         <div className={`${styles.layer} ${styles.mark}`} style={{ "--depth": 6 } as CSSProperties}>
           <AynMark variant="gold" height={360} priority label="ع" />
         </div>
@@ -100,6 +125,14 @@ export function HeroStage({ children }: { children: ReactNode }) {
             </button>
           </span>
         ))}
+        <p className={styles.wordPlate} data-show={sceneReady && !picked} aria-hidden="true">
+          <span key={word.label} lang="ar" className={styles.wordPlateAr}>
+            {word.label}
+          </span>
+          <span lang="en">
+            {word.translit} · {word.meaning}
+          </span>
+        </p>
         <p className={styles.caption} aria-live="polite">
           {picked ? (
             <>

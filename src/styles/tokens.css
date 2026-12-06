@@ -19,6 +19,7 @@
 
   /* Text-safe additions (AA on paper-50 and paper-100) */
   --ink-600: #5c574c;
+  --ink-400: #8f8672; /* lightest ink that still clears 3:1 on paper (large text only) */
   --gold-700: #8a6508;
   --clay-700: #8e4a34;
   --sage-700: #4d5c4a;
@@ -106,6 +107,9 @@
   --duration-normal: 220ms;
   --duration-slow: 420ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Texture: static film grain, laid over ink surfaces at low opacity (soft-light). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* Layout */
   --measure: 66ch;

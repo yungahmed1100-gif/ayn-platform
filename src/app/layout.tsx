@@ -25,7 +25,8 @@ export const metadata: Metadata = {
     default: "عين ع · Ayn: Learn Arabic you can use",
     template: "%s · عين Ayn",
   },
-  description: "Learn Arabic you can understand, remember and use. Short, real lessons for adult beginners.",
+  description:
+    "Learn Arabic you can understand, remember and use, with the Omani culture that goes with it. Short, real lessons for adults.",
   metadataBase: new URL("https://ayn.example"),
 };
 

@@ -9,6 +9,11 @@
   padding: var(--space-section) var(--gutter) 0;
 }
 
+/* Fanned paper layers may spill into the gutter but never widen the page (no sideways scroll). */
+.clipX {
+  overflow-x: clip;
+}
+
 .sectionTitle {
   font-size: var(--text-h2);
 }
@@ -86,8 +91,6 @@
   border-radius: 50%;
   background: var(--paper-100);
   color: var(--gold-700);
-  font-family: var(--font-latin-ui);
-  font-size: 1.25rem;
   transition:
     background var(--duration-normal) var(--ease-out),
     color var(--duration-normal) var(--ease-out),
@@ -184,8 +187,7 @@
   font-weight: 700;
 }
 
-.stack,
-.varietyStack {
+.stack {
   display: grid;
   place-items: center;
   min-height: 260px;
@@ -268,76 +270,6 @@
   box-shadow: var(--shadow-lift);
 }
 
-/* Varieties: cards fanned out, the chosen one dealt to the front. */
-.radios {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
-  margin: 0;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
-
-.varietyStack {
-  min-height: 340px;
-  padding-block-start: var(--space-7);
-}
-
-.varietyCard {
-  grid-area: 1 / 1;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--space-2);
-  width: min(100%, 520px);
-  min-height: 260px;
-  padding: var(--space-5);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-large);
-  background: var(--paper-100);
-  color: var(--color-muted);
-  font-size: var(--text-arabic);
-  box-shadow: 0 14px 30px rgba(23, 22, 19, 0.08);
-  opacity: calc(1 - var(--abs, 0) * 0.2);
-  transform: translate(calc(var(--d, 0) * -22px), calc(var(--abs, 0) * -16px)) rotate(calc(var(--d, 0) * -4deg))
-    scale(calc(1 - var(--abs, 0) * 0.05));
-  transition:
-    transform var(--duration-slow) var(--ease-out),
-    opacity var(--duration-slow) var(--ease-out);
-}
-
-.varietyCard p {
-  text-align: center;
-}
-
-.varietyFront {
-  z-index: 10;
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-lift);
-  animation: dealIn 500ms var(--ease-out) both;
-}
-
-.varietyArabic {
-  font-size: var(--text-arabic-xl);
-  line-height: 1.5;
-}
-
-.translit {
-  color: var(--color-accent-text);
-  font-size: var(--text-lg);
-  font-style: italic;
-}
-
-@keyframes dealIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px) rotate(-4deg) scale(0.94);
-  }
-}
-
 /* Closing call to action on ink. */
 .closing {
   position: relative;
@@ -346,12 +278,23 @@
   display: grid;
   justify-items: center;
   gap: var(--space-5);
-  max-width: 1040px;
+  max-width: min(1040px, 100% - 2 * var(--gutter));
   margin: var(--space-section) auto 0;
   padding: var(--space-10) var(--gutter);
   border-radius: 28px;
   background: radial-gradient(80% 120% at 50% 0%, rgba(217, 169, 40, 0.25), transparent 60%), var(--ink-950);
   color: var(--paper-50);
+}
+
+.closing::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: var(--grain);
+  opacity: 0.1;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 
 .closingMark {
@@ -393,10 +336,6 @@
 
   .example {
     justify-items: center;
-  }
-
-  .closing {
-    margin-inline: var(--gutter);
   }
 }
 
