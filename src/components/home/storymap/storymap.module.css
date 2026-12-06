@@ -2,7 +2,6 @@
    screen edges. Phones and portrait tablets: plain flow, no frame scaling. */
 
 .section {
-  --map-ease: cubic-bezier(0.86, 0, 0.07, 1); /* quint in-out */
   --credits-h: 52px;
   position: relative;
   overflow: clip;
@@ -28,11 +27,14 @@
 .mapLayer {
   position: absolute;
   inset: 0;
-  transition: transform 1.25s var(--map-ease);
+  /* Coming back (story closed): quicker, decelerating. */
+  transition: transform var(--duration-scene-exit) var(--ease-out);
 }
 
+/* Making way for a story: the full scene duration. Exits stay ~65% of entrances. */
 .section[data-open="true"] .mapLayer {
   transform: translateX(520px);
+  transition: transform var(--duration-scene) var(--ease-in-out);
 }
 
 .map {
@@ -57,7 +59,7 @@
   stroke-width: 1.4px;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1.7s var(--ease-out) var(--delay, 0ms);
+  transition: stroke-dashoffset var(--duration-draw) var(--ease-out) var(--delay, 0ms);
 }
 
 .mapLayer[data-drawn="true"] .line {
@@ -73,7 +75,7 @@
   stroke: var(--sky-500);
   stroke-width: 1px;
   opacity: 0;
-  transition: opacity 1.2s var(--ease-out) 1.2s;
+  transition: opacity var(--duration-scene) var(--ease-out) var(--duration-scene);
 }
 
 .mapLayer[data-drawn="true"] .river {
@@ -82,13 +84,13 @@
 
 .photo {
   opacity: 0;
-  transition: opacity 450ms var(--ease-out);
+  transition: opacity var(--duration-slow) var(--ease-out);
   pointer-events: none;
 }
 
 .photo[data-active="true"] {
   opacity: 1;
-  transition-duration: 650ms;
+  transition-duration: var(--duration-enter);
 }
 
 .hit {
@@ -100,7 +102,7 @@
 .zoom,
 .dot,
 .ringAt {
-  transition: transform 900ms var(--ease-out);
+  transition: transform var(--duration-scene) var(--ease-out);
 }
 
 .dot {
@@ -115,7 +117,11 @@
   fill: var(--clay-500);
   opacity: 0.22;
   transform-origin: 0 0;
-  animation: pulse 2.6s ease-out infinite;
+}
+
+/* Only the active dot breathes: one gentle loop per view. */
+.dot[data-active="true"] .halo {
+  animation: pulse 2.6s var(--ease-out) infinite;
 }
 
 .ringAt {
@@ -124,7 +130,7 @@
 
 .ring {
   transform-origin: 0 0;
-  animation: ringIn 700ms var(--ease-out) both;
+  animation: ringIn var(--duration-enter) var(--ease-spring) both;
 }
 
 .ringSpin {
@@ -188,13 +194,13 @@
   inset-inline-start: 60px;
   width: 420px;
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 .eyebrow {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   color: var(--ink-800);
   font-size: 13px;
   font-weight: 700;
@@ -275,7 +281,7 @@
 
 .zonesBody {
   display: flex;
-  gap: 18px;
+  gap: 16px;
 }
 
 .ruler {
@@ -298,7 +304,7 @@
   border-radius: 2px;
   background: var(--clay-500);
   transform: translateY(var(--y, 0));
-  transition: transform 600ms var(--ease-out);
+  transition: transform var(--duration-slow) var(--ease-spring);
 }
 
 .zoneList {
@@ -311,7 +317,7 @@
 .zoneButton {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
   height: 45px;
   padding: 0;
   border: 0;
@@ -482,7 +488,7 @@
 
 /* ---------- Motion off ---------- */
 
-:global(html[data-motion="paused"]) .halo,
+:global(html[data-motion="paused"]) .dot .halo,
 :global(html[data-motion="paused"]) .ringSpin {
   animation: none;
 }
@@ -503,7 +509,7 @@
     stroke-dashoffset: 0;
   }
 
-  .halo,
+  .dot[data-active="true"] .halo,
   .ring,
   .ringSpin {
     animation: none;

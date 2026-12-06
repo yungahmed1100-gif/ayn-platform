@@ -106,7 +106,16 @@
   --duration-fast: 150ms;
   --duration-normal: 220ms;
   --duration-slow: 420ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arriving: decelerate */
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* leaving: accelerate */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* layer swaps */
+  /* Springy settle (≈4% overshoot); plain ease-out where linear() is unsupported (see below). */
+  --ease-spring: var(--ease-out);
+  --duration-enter: 640ms; /* entrances, reveals */
+  --duration-scene: 1100ms; /* whole layers moving */
+  --duration-scene-exit: 720ms; /* exits run ~65% of the entrance */
+  --duration-draw: 1600ms; /* line drawing */
+  --stagger: 45ms; /* between items entering in sequence */
 
   /* Texture: static film grain, laid over ink surfaces at low opacity (soft-light). */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -116,4 +125,15 @@
   --measure-arabic: 42ch;
   --page-max: 1240px;
   --gutter: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+  /* Every homepage section shares the header's container, so headings line up with the logo. */
+  --container: var(--page-max);
+  --content-narrow: 980px; /* interactive cards inside a section */
+  --section-head-gap: var(--space-6); /* heading → content, everywhere */
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Damped spring (ζ 0.88) launched with some velocity: decelerates at once, settles past 1. */
+    --ease-spring: linear(0, 0.354 5%, 0.604 10%, 0.775 15%, 0.888 20%, 0.959 25%, 1.002 30%, 1.025 35%, 1.035 40%, 1.037 45%, 1.035 50%, 1.031 55%, 1.026 60%, 1.021 65%, 1.016 70%, 1.012 75%, 1.009 80%, 1.007 85%, 1.005 90%, 1.003 95%, 1);
+  }
 }

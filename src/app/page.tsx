@@ -53,7 +53,7 @@ export default function HomePage() {
         </h2>
         <ul className={styles.skills}>
           {SKILLS.map((s, i) => (
-            <li key={s.en} className={styles.skill} style={{ animationDelay: `${200 + i * 70}ms` }}>
+            <li key={s.en} className={styles.skill} style={{ animationDelay: `calc(200ms + ${i} * var(--stagger))` }}>
               <span className={styles.skillGlyph} aria-hidden="true">
                 <SkillIcon name={s.icon} />
               </span>

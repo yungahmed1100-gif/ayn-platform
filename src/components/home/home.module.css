@@ -3,8 +3,8 @@
 .section {
   position: relative;
   display: grid;
-  gap: var(--space-5);
-  max-width: 980px;
+  gap: var(--section-head-gap);
+  max-width: var(--container);
   margin: 0 auto;
   padding: var(--space-section) var(--gutter) 0;
 }
@@ -22,9 +22,9 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal > * {
-      animation: reveal linear both;
+      animation: reveal var(--ease-out) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+      animation-range: entry 0% entry 40%;
     }
   }
 }
@@ -32,7 +32,7 @@
 @keyframes reveal {
   from {
     opacity: 0.001;
-    transform: translateY(48px) scale(0.98);
+    transform: translateY(24px);
   }
 }
 
@@ -40,7 +40,7 @@
 .skillsWrap {
   position: relative;
   z-index: 2;
-  max-width: 1040px;
+  max-width: var(--container);
   margin: calc(var(--space-11) * -1) auto 0;
   padding: 0 var(--gutter);
 }
@@ -70,9 +70,9 @@
   border-radius: var(--radius-card);
   font-size: var(--text-h3);
   text-align: center;
-  animation: pop 600ms var(--ease-out) both;
+  animation: pop var(--duration-enter) var(--ease-out) both;
   transition:
-    translate var(--duration-normal) var(--ease-out),
+    translate var(--duration-slow) var(--ease-spring),
     background var(--duration-normal) var(--ease-out),
     box-shadow var(--duration-normal) var(--ease-out);
 }
@@ -106,7 +106,7 @@
 @keyframes pop {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.96);
+    transform: translateY(16px);
   }
 }
 
@@ -154,7 +154,14 @@
   }
 }
 
-/* One letter, four shapes. */
+/* One letter, four shapes. Interactive cards sit at the narrow width, on the heading's edge. */
+.shapes,
+.layered {
+  width: 100%;
+  max-width: var(--content-narrow);
+  justify-self: start;
+}
+
 .shapes {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
@@ -278,7 +285,8 @@
   display: grid;
   justify-items: center;
   gap: var(--space-5);
-  max-width: min(1040px, 100% - 2 * var(--gutter));
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--container) - 2 * var(--gutter));
   margin: var(--space-section) auto 0;
   padding: var(--space-10) var(--gutter);
   border-radius: 28px;
@@ -303,7 +311,6 @@
   inset-block-start: -10%;
   inset-inline-start: 4%;
   opacity: 0.06;
-  animation: sway 14s ease-in-out infinite;
 }
 
 .closingTitle {
@@ -317,12 +324,6 @@
 
 .closingTitle :global(.bi-en) {
   color: var(--gold-200);
-}
-
-@keyframes sway {
-  50% {
-    transform: translateY(-16px) rotate(3deg);
-  }
 }
 
 @media (max-width: 860px) {
@@ -354,14 +355,13 @@
 }
 
 /* Footer "Pause motion" button. */
-:global(html[data-motion="paused"]) .ribbonTrack,
-:global(html[data-motion="paused"]) .closingMark {
+:global(html[data-motion="paused"]) .ribbonTrack {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ribbonTrack,
-  .closingMark {
+  .skill {
     animation: none;
   }
 }

@@ -20,7 +20,7 @@
 /* ---------- Mission ---------- */
 
 .mission {
-  max-width: 1040px;
+  max-width: var(--container);
   margin: 0 auto;
   padding: var(--space-section) var(--gutter) 0;
   view-timeline-name: --mission;
@@ -29,6 +29,7 @@
 .missionText {
   display: grid;
   gap: var(--space-4);
+  max-width: var(--content-narrow);
   color: var(--ink-800);
   font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4.5rem);
   line-height: 1.55;
@@ -70,7 +71,7 @@
 
 .culture {
   position: relative;
-  max-width: 1120px;
+  max-width: var(--container);
   margin: 0 auto;
   padding: var(--space-section) var(--gutter) 0;
 }
@@ -79,7 +80,7 @@
   display: grid;
   gap: var(--space-4);
   max-width: 720px;
-  margin-block-end: var(--space-7);
+  margin-block-end: var(--section-head-gap);
 }
 
 .lead {

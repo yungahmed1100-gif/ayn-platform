@@ -140,7 +140,7 @@ export function MapView({ active, onActivate, onOpen, phone, near, drawn, open, 
               d={z.lines}
               className={styles.line}
               pathLength={1}
-              style={{ "--delay": `${150 + i * 160}ms` } as CSSProperties}
+              style={{ "--delay": `${120 + i * 120}ms` } as CSSProperties}
             />
           ))}
           {ZONE_GEOMETRY.map((z) => (
@@ -154,6 +154,7 @@ export function MapView({ active, onActivate, onOpen, phone, near, drawn, open, 
             <g
               key={z.id}
               className={styles.dot}
+              data-active={z.id === active}
               style={{ transform: `translate(${x}px, ${y}px)` } as CSSProperties}
               {...hoverProps(z.id)}
             >
